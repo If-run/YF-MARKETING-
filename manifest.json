@@ -1,6 +1,6 @@
 {
-  "name": "Mobile Distributor Pro",
-  "short_name": "MDP",
+  "name": "yfmarketing",
+  "short_name": "yf marketing",
   "description": "Offline-first inventory and billing app for mobile phone distributors",
   "start_url": "./index.html",
   "scope": "./",
