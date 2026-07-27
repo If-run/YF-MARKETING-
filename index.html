@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>YF Marketing</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F172A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YF Marketing">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --ink:#0F172A;
+  --ink-soft:#1E293B;
+  --paper:#F7F9FA;
+  --card:#FFFFFF;
+  --line:#E4E9EC;
+  --muted:#64748B;
+  --teal:#0F766E;
+  --teal-bright:#14B8A6;
+  --amber:#D97706;
+  --red:#DC2626;
+  --green:#16A34A;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px -12px rgba(15,23,42,.18);
+}
+[data-theme="dark"]{
+  --ink:#F1F5F9;
+  --ink-soft:#E2E8F0;
+  --paper:#0B1220;
+  --card:#121A2B;
+  --line:#22304A;
+  --muted:#8291A8;
+  --teal:#14B8A6;
+  --teal-bright:#2DD4BF;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  transition:background .2s,color .2s;
+  overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+}
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.02em;}
+p{margin:0;}
+button{font-family:inherit;}
+::selection{background:var(--teal-bright);color:#fff;}
+
+/* ---------- App shell ---------- */
+#app{display:none;height:100%;}
+.shell{display:flex;height:100%;}
+
+/* Sidebar (desktop) */
+.sidebar{
+  width:230px;flex-shrink:0;background:var(--ink);color:#CBD5E1;
+  display:flex;flex-direction:column;padding:20px 14px;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 22px;}
+.brand .logo{
+  width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--teal-bright),var(--teal));
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:#04201d;flex-shrink:0;
+}
+.brand .name{font-size:15px;font-weight:800;color:#fff;line-height:1.15;}
+.brand .sub{font-size:10.5px;color:#94A3B8;font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+.nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto;}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#AEB9C9;
+  font-size:13.5px;font-weight:600;cursor:pointer;border:none;background:transparent;text-align:left;width:100%;
+}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;opacity:.85;}
+.nav-item:hover{background:#1B2740;color:#fff;}
+.nav-item.active{background:var(--teal);color:#fff;}
+.nav-item.active svg{opacity:1;}
+.sync-pill{
+  margin-top:10px;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;
+  background:#111A2E;font-size:11.5px;color:#94A3B8;font-weight:600;
+}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.sync-dot.ok{background:var(--green);}
+.sync-dot.busy{background:var(--amber);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* Main area */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%;}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 22px;border-bottom:1px solid var(--line);background:var(--card);flex-shrink:0;
+}
+.topbar h2{font-size:19px;}
+.topbar .actions{display:flex;gap:8px;align-items:center;}
+.content{flex:1;overflow-y:auto;padding:22px;}
+.view{display:none;}
+.view.active{display:block;animation:fade .18s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--teal);border-color:var(--teal);color:#fff;}
+.btn-amber{background:var(--amber);border-color:var(--amber);color:#fff;}
+.btn-red{background:transparent;border-color:var(--red);color:var(--red);}
+.btn-ghost{border-color:transparent;background:transparent;}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:8px;}
+.btn-block{width:100%;}
+.icon-btn{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);flex-shrink:0;
+}
+.icon-btn svg{width:16px;height:16px;}
+
+/* Cards / grids */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);}
+.pad{padding:18px;}
+.grid{display:grid;gap:14px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:1000px){.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3{grid-template-columns:repeat(2,1fr);}}
+
+.stat-card{padding:16px 18px;}
+.stat-card .label{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.stat-card .value{font-size:24px;font-weight:800;margin-top:6px;}
+.stat-card .delta{font-size:11.5px;margin-top:4px;font-weight:600;color:var(--muted);}
+
+.section-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:26px 0 12px;}
+.section-title:first-child{margin-top:0;}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
+  padding:9px 12px;border-bottom:1px solid var(--line);font-weight:700;
+}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(20,184,166,.045);}
+.table-wrap{overflow-x:auto;}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;}
+.badge-green{background:rgba(22,163,74,.12);color:var(--green);}
+.badge-amber{background:rgba(217,119,6,.12);color:var(--amber);}
+.badge-red{background:rgba(220,38,38,.12);color:var(--red);}
+.badge-slate{background:rgba(100,116,139,.14);color:var(--muted);}
+.badge-teal{background:rgba(15,118,110,.12);color:var(--teal-bright);}
+
+/* Forms */
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;}
+input,select,textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper);
+  color:var(--ink);font-size:13.5px;font-family:inherit;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal-bright);outline-offset:0;border-color:transparent;}
+.field{margin-bottom:13px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* Search */
+.search-wrap{position:relative;flex:1;max-width:340px;}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);}
+.search-wrap input{padding-left:32px;}
+
+/* Modal */
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(8,12,20,.55);z-index:80;
+  align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);
+}
+.overlay.active{display:flex;}
+.modal{
+  background:var(--card);border-radius:16px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.4);
+}
+.modal.wide{max-width:760px;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2;}
+.modal-body{padding:20px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card);}
+
+/* Login screen */
+#loginScreen{
+  display:none;height:100%;align-items:center;justify-content:center;background:
+  radial-gradient(circle at 20% 10%, #123a35 0%, var(--ink) 55%);
+}
+.login-card{width:100%;max-width:340px;text-align:center;padding:38px 30px;}
+.login-logo{
+  width:56px;height:56px;border-radius:16px;margin:0 auto 18px;background:linear-gradient(140deg,var(--teal-bright),var(--teal));
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#04201d;
+}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin:22px 0;}
+.pin-dot{width:15px;height:15px;border-radius:50%;border:2px solid #3a4a63;transition:.15s;}
+.pin-dot.filled{background:var(--teal-bright);border-color:var(--teal-bright);}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.key{
+  padding:16px 0;border-radius:12px;background:#17233b;color:#fff;font-size:19px;font-weight:700;
+  border:1px solid #223252;cursor:pointer;
+}
+.key:active{background:#223252;}
+.key.wide{grid-column:span 1;font-size:13px;color:#94A3B8;}
+
+/* Billing layout */
+.pos-wrap{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start;}
+@media(max-width:1000px){.pos-wrap{grid-template-columns:1fr;}}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.chip{
+  padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+  font-size:12.5px;font-weight:700;cursor:pointer;color:var(--muted);
+}
+.chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+.imei-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(15,118,110,.1);color:var(--teal);font-size:12px;font-weight:700;}
+.imei-chip button{background:none;border:none;color:var(--red);font-weight:800;cursor:pointer;padding:0;font-size:13px;line-height:1;}
+.combo-dropdown{display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:9px;max-height:170px;overflow-y:auto;z-index:6;box-shadow:var(--shadow);}
+.combo-opt{padding:9px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line);}
+.combo-opt:last-child{border-bottom:none;}
+.combo-opt:hover{background:var(--paper);}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.prod-card{
+  border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;cursor:pointer;
+  display:flex;flex-direction:column;gap:6px;position:relative;
+}
+.prod-card:active{transform:scale(.98);}
+.prod-thumb{
+  width:100%;aspect-ratio:1.3/1;border-radius:8px;background:var(--paper);display:flex;align-items:center;
+  justify-content:center;font-size:26px;color:var(--muted);overflow:hidden;
+}
+.prod-thumb img{width:100%;height:100%;object-fit:cover;}
+.prod-name{font-size:12.5px;font-weight:700;line-height:1.25;}
+.prod-meta{font-size:11px;color:var(--muted);}
+.prod-price{font-size:14px;font-weight:800;color:var(--teal);}
+.stock-tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;}
+
+.cart-panel{position:sticky;top:0;}
+.cart-item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);}
+.cart-item .info{flex:1;min-width:0;}
+.cart-item .info .n{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cart-item .info .p{font-size:11px;color:var(--muted);}
+.qty-ctrl{display:flex;align-items:center;gap:6px;}
+.qty-ctrl button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:700;}
+.qty-ctrl span{min-width:18px;text-align:center;font-size:12.5px;font-weight:700;}
+
+.empty{text-align:center;padding:50px 20px;color:var(--muted);}
+.empty .e-icon{font-size:34px;margin-bottom:10px;}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;}
+.tab{padding:9px 16px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.tab.active{color:var(--teal);border-color:var(--teal);}
+
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bar-row .lbl{width:120px;font-size:12px;font-weight:600;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;height:9px;border-radius:6px;background:var(--paper);overflow:hidden;}
+.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--teal-bright));}
+.bar-val{width:64px;text-align:right;font-size:12px;font-weight:700;flex-shrink:0;}
+
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:var(--shadow);animation:fade .2s ease;}
+
+.hint{font-size:11.5px;color:var(--muted);margin-top:4px;}
+.invoice-box{border:1px dashed var(--line);border-radius:10px;padding:18px;font-size:13px;}
+.invoice-box .row{display:flex;justify-content:space-between;padding:4px 0;}
+.invoice-box hr{border:none;border-top:1px dashed var(--line);margin:10px 0;}
+
+/* Mobile bottom nav */
+.mobile-nav{display:none;}
+@media(max-width:820px){
+  .sidebar{display:none;}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);
+    z-index:60;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .mobile-nav button{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;
+    color:var(--muted);font-size:9.5px;font-weight:700;padding:5px 0;cursor:pointer;
+  }
+  .mobile-nav button svg{width:19px;height:19px;}
+  .mobile-nav button.active{color:var(--teal);}
+  .content{padding-bottom:80px;}
+  .topbar{padding:12px 14px;}
+  .content{padding:14px 14px 80px;}
+  .grid-4,.grid-3,.grid-2{grid-template-columns:repeat(2,1fr);}
+  .field-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- ============ LOGIN / PIN SCREEN ============ -->
+<div id="loginScreen">
+  <div class="card login-card">
+    <div class="login-logo" id="loginLogo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAIAAAC2BqGFAAAZX0lEQVR4nO2ce3xU1bn3n2ettS+z55JMkskNSICCXJS7RaHe9Sin2veUW7XWtlKP4MEK2nPOe1pPXxFIsJ6itIp6DiqtFyqn6EertKAWFfAFKeLL5QUBuYRcSEKSyUySmdkze++1zh9rZoxCQhLMpJ9P5xfySZjsy1rfefaznudZaw0KISCr/hcZ6Ab8rSgLOkPKgs6QsqAzpCzoDCkLOkPKgs6QsqAzpCzoDCkLOkPKgs6QsqAzpCzoDCkLOkPKgs6QsqAzpCzoDCkLOkPKgs6QsqAzpCzoDCkLOkPKgs6QsqAzpCzoDCkLOkPKgs6QsqAzpCzoDCkLOkNiX8lVhBCc8z6fjoiE9Ogt55z3ap0xpbSvjfqKhX8z66PT3cRenyUAQAgQIAAQEPvy5l0oaCEEIlZXV1dXVysKA0DOHcd2HO6AACGEEILLWwjZXgEAAgQhlCA6jsM5LyktHTdunLxU9zfat29fY2MDY4xR5nAndTl5TRCcAyClBBCtRMJx7Kuuusow3Ei6QXN293v1TvRUF+o6OOeU0lWrVq159lmFKeFwiBDi9fkc2xFCQBI1dO6PAKCERGMxwbnP5xNCzJ0z5/m1a7sHLVVZUbFp8yYEbO/oUBVVURhPGYoAQRA5F6ZpUoTCooIRXxsx+dLpbg/lnAsripQhoUiUL16yuzsKxxTc5la7bQYTHY1m8KTj2MWT70bs9dj21bgO0zTDoXBzS/OBAwdee/XVt995xzAMRVEc7nyhJ0IAIkFimuYll1z80EP/Z8SIkR6Px+/3nxexlG3bodbWcFt4166/PPzww+FwiDJFcAEgKKPRaExV2Ny5c2bNnD1+/Lj8PF9742eNhzaFqj9EHnF53JphqIZP0VxMVZmqUkUljBGmEKYgZQCAiEJw4VjctpxE1Iq22vFIvD0Yj4atWDQaDjLfiHG3/7GHre2sfvHR69ev/8lPHjDjCV3TOXfki+nbMMbONDauWbNm3rx5F3KXFZUVSx5eWlhYaNkWpTQSiZQNHrR27W+nXnYZALQc/eCzrf915uh7qkvV3YbuNjRdUV2qqiuqrqqaxjSVMUIURhWFKgphDAkBIACC27Zj2dyy7QS3EpYVj1vxuBV3om1Bd9HXR3zzaWkxvWrtVxZ1QCc3cdttt5WXlc2eMzuRiCuqwrn40tGUsf379wshbNtmjPXcQOT1LctijJmmiQQFACE0Ho8HCgreeuuPw4YPtyyLEMwdPn3K4Imfbnqkbv/vqepBQpCohKqE6YRphKlE8VBXHlFcVNEJU5FSOdKB4EjjiFGEDrBbwIkBtxEJgI3CUow8ABDAEXo3JPaLRVuWpSjK1g8++Idvf1vTdcTP74KAiGBZltfn/Xj3x3l5eQDQqydRXioWjU77xvTqU9WariNAe1t448aN11x7nby1PBAA7Xj71lXXUIzrHpemq5qhai5NdRkKszzl33IPn4eAQM6yNsGFsIVj8niz1fZZW9XbkcZPuNAjrfWBcXeVTl0kuNPtAHsO9UvCoiiKZVlXX3PNo4/+IhwKsc+DWZSd0HS9ru70U089hYi9DcAdx0HEV9a/cujQIcMwKCHNLS33/NM/XXPtdbZtpygn78U0j55b5thxABQgZHwCKAABiIJEgXPGakiQqETxMc9wV+lNhdMe8w2b6SQ6kBDFHegbk/7KDBVFsW17wYJ75s6d09zSojAF5LCIiICO4+Tm5v7nfz5zqqqKENJz1kII6Y6fXL3a4/YIgGg0Omb0RUuWLJHxzxePBgBEqnLOhQAZBwsBIBCEAMHTB53zVgACBAfhIELBxMVa3hhhxxUjANCXCLAfU3BJ8PHHVw0tL4/FooQQQBl4AAhQFCUYbK1csaKzYzmvpDm/+OILBw8eNNxuBBGLRVdUPuL1+rqKDhGp4Dw5fggQMroHOB8tBEBAAkiF4ACQM/xbnHOm++H8555D/QtaCBEIBJ544temaRKCnw/WCI7j5OXlvbJ+/Y4dOyiljuOc94LSnNvb259++hmf14cIra2hmTNn3fKtbzmO01W2LQQIwOQvIpVE9WZkQkAAMArGI/VQLQf6lNL0b1GJUmrb9o033nTXXXc1NTUzRUl2UD7JiCDEkiUPcc57Mh5Kc16zZs2RI0dcLpeVsLxez/Lly86TUoIQXNp0Mo+W2Sr0nDUSAFA8JXmjZilGgXypp+em1O/VO0op53zZsmWjLrooGokQIi0aQYDjOL6cnG3bt7/wwguEkO6NWppzc3PzM8887cvxIWIwGFy8eNGIESM55+esSaVAIhfSPacdSLI00KuOEKaVXfkg03OT7e+l+h20dMG5ubkrV/4yFosRRDnMSKNwHMfr8VZUVjSdOdN9BCKt/oknnqiuqXW5jI72jovHjFm86P6uKANA6jYk7S6EEMBFJzfdS11AKJyJerR0IDfdNOPOO+9saWlhjEm3iQBCCF3Xa2tqVzzyiPTp57yCpHnq1Knnnns2NzeXcx4zY0seXur2eM5bIelkyskKFxdC9K2o23tDTitDhX8ZgSxfvmzIkCExM0YIEakn27LtvPz8tb9Zu/vj3V2NipLmL3/5H8HWkK7rodbWv58xY+asmd2MgZ2EXEg3nSIuHTb/6jO1bpQ50EKIgoLAo48+Go10EEIwFWEhACJyLh588MFzUpY09+3d+7vf/c6f67cSCU1Tly5dCj1LKTkg53LwS42KXKSqy3B2HC260IUSuMDzey5prbNmzZo9e3YwGGQsnfgid5ycnJxtW7e+/NJLZxu1pLm8oiKesBRVCbYG5905b/yECY7j9GReRggUHKRFcyAgCOfCjpuOFZcTQ47j2LZt27YcIbALAUD6YFlG712MmMkZFjmg1dXVTZ8+3TTjlJLkpAUAIlqW5c/N3blzR15ePgBIiNKcN2/ePGv2rDx/nmmaOTm+Xbt2dT6mKwnBEcn2Z+9sOfa+x5/HqK2qXHMpus+vujwFo7/rH3X72WfF4/FIpMOyLCEAESklHo9H1TRyrho051yOH+d9y7+a6l0PJWO4wYMHL1ny0MKF9wYChZZtIQAgCM51Taupqa5csWLV46ukUUvXbFnW8orliqIQQtra2lasqCwoCPTMOwMAOI4V62jRXJqrcEje0CmB4dPyh14K+hAA4I5dU1N7/MTxY8c+qzp5srqmpq7udDgcDofDkWjUSlicO4jocRuKqrkNV35+fklJafnQoSNHjhg/bvyo0WO8Xm8acbfxz0DMGcpH/uZbbt62dVtOTo7jOCKVACAh0WjkvS3vTZkyRbKmlL7wwm/vnr+guKgoFA5dcvHFH2zdyihLP87dSFr0X15+ANEZecUdueVT5etHPzuxc8f2Dz/c9umhT6tra8OhUCQadeykv/K4Db8/Jy8vLxAIFBQU+Hw+ny+XMlUAxhOJWCQcDAbb2tqi0ShjbNiwYRPGT7h82rTJk6d0qmedQwMAWr7zhw4evOqaqxllMnmRpKXNXnHFNzb9cRMXnBDS1haePv0b9Q0NhmG0NDe//vrrM2bM6Ik5S/9LCJHvhyNgx4fbNv9p4/YPtx87fiIcbrdth3OOBF26VlRUOOqiiyZOnHjxJeNGjBw9eHB5Xn6++uWnPQFAoVMZuunMmZNVJ48cOVJTU6Np6vjxEy6//HKPx3vuksuAzIJLUpWVlUuXLS0MFNq2DcmCEzDGmpubnn/uuTvu+D4AVFZWPLx0WWlJyZmmpltuvnnDhg3npSwRp4/Zs2fP669t2Pz25uPHTyQsO10sDATyx4wePX3atOlXXD1+4qWB/Jx06yBeZ3XUxttr4m21Zlud2dZsdrRGWmq9g64Y+c1VIGeWv+glbNuuqjrp8/oChYVwrnBoYEDLgCkeN6+88spjx08YhsFlpIGAgAkrkef37927NxqNTZo0KWFZlNK4Gdu6deu4ceO7rR99jjjS0fHGH95Yt+7ljz7aFTNNTdO443DuFBUGpk79+owZN197w4yywSXJE6NVHc2HEm0nuHka7CA4HcDjwrEsy7LiViKWsGwRaW0KjLlt2LUPpav+nSO/8z5hGR0M05LZtstlVFaumDlrpttwp2pkIIRw6a4TVVUrV64EgIbGxkGlpQ0NjffcM78bymnElNL6+tPrXn553bp1h48e1VSVMkYQNZVdPnX6rNlzb/rmPxQX5gEAmPXBo2+0N3xstx9HJ0iIragKVXWmaIQqgroE0SjYnFvUjjjcpgR1X/GXetHZciXxrkaOgVxAI6n98Ic/2LDhVX9enmM7yTFRCOm0kaDg4HBH17SPPvqotLRUCPGlZ7azFdfU1Dz37LMvvfxSfX2D2+PmDo/HY8PKy2bPnnPr7T8YO2YUAFihzxqPvttavTMROow8orlzdU+B6varrhzm8hJKUdZz7YgTb7diQbM9aFvCdmi09fSQK5cGxs7pwzwWDJRFS8l607Jly//85y2WZVFK0m86AgoQwhFMYcEzLff9/N8HDRp0tjnLVyilTU1nnnn66efX/qapqcnt8SiqkoibUyZPnveju2bNvd3jUsA8U7v7ueajb0eDxxBsRSeBr12fN/o2zVNENR9SHYmCnSYPBbeFYzrxoNl8sPnQi4nWGiSKauTLxvVBAwlahtXl5eUPPHD/v//854FAwLbsVD8EAgKBRCJRUlJy993zv1Q84o6DhFBKo5HIs8+teeqpZ2rrag3DTShxbGvGjTfMX7DwhhtuAIDwqR3//5N14epdZkeQKLru9RrefE2J+UrHekundtU2JAyJhygexVOmF045uemuRKxDFqOxT6QHEjSkik0LF967fv364ydOuFwG5xwA5cwAQRqJdUyeNKmkpCTtNATnXAhp2r9b9/LKxx47fOSIpumIBEHcOnfOwh8vnjJ5EgDU79tw4v8+Gwsej0Uti6uay3DrKiGEEIGI3IoLwVE4qVnws/EJABDcUoxC/6i50Z0raXIeqy8aYNCI6DiOYRh33333osX3u91u/nn6AoDAOfd5venB3XEcxhgF2LZ16yO/eGT79u2EMoLE0PXbb/vOvffdP3bMaBDmiQ//69RHz5vh+rKvf7epKdHSfNiXqxIqCEUq/zFKKEEkAKJrXyBrAwxAuIumEDWHqoZsdB96OsCgIVXYmzr1MsNwcYenJ3CFAAQklCYsCxHlUgLGWFVVVWVlxWuvvRaPJxDB6zbmzpm96IF/HT6sHBKtR7c8XrXrZTNcXXrJLVO+91tfydhj+29SFVA1RighFAklSCgSp6eLSRABUPUNMQrGE6r3uZsDDxoAEDEnx+fSXQ7nhKCsNDFGbcvqaG8vDASEEIqiRKPRZ555+qnVq+tO1xNK8v3+uXPnLLr/X4YNLbM7Gg78aUXtJ6/GgscLhk6dMOuXRaOvB5mFA6eMUkoZpYQSQikhSCjpsWEiADDNN/zGlURxpV/prQYetOyvrumKwmwzLgRSQgVAS3NzcXHRk0/8+t777kPAjW+9WVFZ+fGeTxChqDAwZ/acRff/y/BhZXZH/d43Hq7d+3q09ZSvYOj4b//HsGk/pIoupwQRCSIwhpTKbI5IyunUvOfUUpT7qIEHLbtKKUUkgMAYa2trA8HvuOOOioqK4uLigwcPVlZUvPGHN2Ixc8jgQbNnz/rxop98bfhQq61u94YH6/ZtNNvqNMM38sr5o66/z/APAYDOoS6lhDFKGSEEKSFI5P4C0vult9148/PrrwE0AAAgMsZsy24Pt1166ZTKysqrrro6HA792//+1+eefz4YbC0rG3zrd+bec+/i4UPLrfbTf1n/b9V7N8Y7mgglJaOuufimfw6MmA5JxKRzQkEIEIqUIKWIFAkiIYgEEXubqV3QAvW/FtAIEAy2eL3eR1asWLBgAQCsXv3kYytXVp2qLhsyeP4/3nXPvYvLywZbbad3//5nNXvfMttbBPDcohGjr1swfNodSKjgDiI5O2cjBNLuohPlflnW3426Bt37JcAXIgEwf/78Bx980OfLWb/+leXLlx06dHjYsPKK5Uvn3bWgtKQoEa7b/fuf1u7bGI+EALjL5x/29VtHX79Q9wZADnpdpMUk6ZyRUCRUkkYkmMneQXegUS6j4n3YRtAryfmtoqKiX/zi0ffe2/Kzn/70L7s/vnjs6KdWP3H793+U63PHQ9V7Xv1Z7b6NiVgIEVVNLxl7w9i/W5xTOgZS7ribRiJBJCm7lsQJSqvu1359SecELQAwEqx1+QoJUwV3ALE/cMupFpnjvfvOOxUVy3Z+9NH06dM2bPjvb8/6DiMQPXN4z+Y19Yfetcw2JFRRlPyhU0ddd1/hyG+ARHwuX/ElEQSCKLuARNpypilDlxYtBGP68e3rfMUjisZcCQBCcBACsefhZ5eSaV4a8Zt/eOPJJ588ceLY3914469+/eSkSZMAoK324xM7f9Nw5P14LEqowhjNKR3/tSvnDxr3zWRjAHpeQsOkFadnuGU7+r4xsg86J2gEFJqvoPyyWQfeevzwthcvmbEwv3xSsl7MHQDoE3E5yif72tra+s47m99688143Pz+9783e+7tbkMHgJbP3q7bv76lanfCjHs8Pp9XF/qQoZfNK53wv2TGLOT73WNJsl2tIMiYuvLRCEKoRs6UW5cefv837/zquwXll4y9/h+LLrqCaZ70QRJ6siQAmPo9/edO8RMS+TfbtpvONB7Yv3f/gf35+QXLlq8YPnwYAHCzsWHfupbjb4cbjnJH5Ph9jOLJevPFP566b9ljgyZe6zgOQemOewfoc8ok+btcs/NXNRgKwfnoa+cNGnf9jhcWv/ur2fnlYwaNva541FX+wRNc/iHneXg790QI2+pwrFgoFO6IJMZPnHLjjJsBAMDqqN/eVvN+R8MnkXAjJSxQFLAs+8Dx8Bvbg1v3Resb2n8UjQruAAg8e7NJT5Qy39SP5FfXa/37Rd03HWV86i0ou+mfXz/1ycaD76z69L2nj+9cm1NYnls0wls00hsY4fIP0TyFiisXqUYog+RWEYdbEW63cyvs2DEhgChexSgJFA8qoirYrbEzH0Sa9idCn1rRhoRpIoiikqLm1ui7nzS/ua1518FILC5yvKrhIgACCYUerFQ/dx+SdaGUNae/+2eHbFc6v40goUIIAFE++ZayiX9f/f/ePPXxK6HaPadD76tVH+puj2a4VZdLcRmK5lI1F1UYVVTKGKGEMkoUnaiFzCjhTpsZrY7Zbdysd+JnhBV2rIRwHBBcd+dEndyVr+x8d8eZYzVxQtDtopoKiOBwYZrmhfRQuhqU2yRSlp3Cnzn16GFERACUEWv5lJnlU2a21uxrPPznlhPbY6GTsY4Ox44LJ44ijhAH0BFdiCqCYnMBiQ7REYaWg8ATBDmlSKhCKEPFUFxFoJYQY6S3+NLPTkWeWn+ZS6W5XkUuyOccKEPORTgUgtTUZx+UzE5S/0vuTQHs7UL0C1QvvB4SKr02EuIfMsE/ZAKIn7Q3Hm2t29d+5pAZqjJjDbH2MEALgEMoKgplikJVRVFdqm4oRi7T/UwPKEYp85QpriHUVYzMnby6OOz3MEDkvLPvRM55NHZBFg3AO8UcaQu/sEv2Xr0dXjC1pIGDEEiot3iUt3iU/Bu3TTsWsq0OKxYS3EIEQihSShUX03yEGYS5kWpfvKDgjk0oS1iJhO0oiiJSk3Ii+XxjOBy6kB52DqI/9yPJ9VGZUx+LSrKkCSni8hXCdNVbrJ7n1E67dDC1xQzQNE3HcVRFTS9QT1aLEZuamvrURgGAgtvCSUAysoNOqFHAX6vrOKfSxAEguWUyCTKZniS/P587/nIAK49uDQZty0LDjZ2iCwFAKK2vb4DzrdDtStxOCCdOCEnFzclvRAQnIjvQh8v2QV9tmRRTyUuPJYQsKp04eVJulued9rMKLlRVPXXqlFz1nd4l14OcJblLxYqFHTOkupTkXjBMfUQLMh5vSGbhKFJbD/pRA/bhVcmJbUS58HnLli1MUQSX+9RQbtwSghsu16effvrJnj2UUjn/JJfdnC8IQVkVbTr6nh1vpUztbNEChEDFiZ622w4Ayo+OSJY/+q+/AwY6jay5uXn16ie3btvmz/UDIqGUUEIpYZQSSiljTFEW3rtw06Y/1Z8+HY/H0+d2c3HHiprhuvp9r57a8YTu8SNK7gSQAlJEAgKBKGbtS3brTpFoAi4Dm3406oFZiE4pfW/LlkX3/djhouFMY6g1pOuadPdJ3yPSX0AQY7GoEODxuPP8flXVSoqL/3vDBrmqphNx+bkRkV1rvxcNHkGweCKsuLyKqjGFqbqq6aqia4quKpqqqIypOmMIYBHmRsXLbVsb9F2t8GoQHPqhJjwAU1kSTUlp6Q/unOd2uxljbsMwDEPTNcYYSZaNBAjggnOHJxIJx7Hj8UQ0Fk0kLNuyDMPwer1nXxgACFMHT7kVuKl58lVXjgzuKKVICSEsOb2CAoEjQQBH2DHBEwCcWzFqlMv29UuvB3A16d+UBmxyVgjReZvbeQOJzgaBiN0s/Jalvs7rytI/uriHPFika7n9oaxFZ0jZzybNkLKgM6Qs6AwpCzpDyoLOkLKgM6Qs6AwpCzpDyoLOkLKgM6Qs6AwpCzpDyoLOkLKgM6Qs6AwpCzpDyoLOkLKgM6Qs6AwpCzpDyoLOkLKgM6Qs6AwpCzpDyoLOkLKgM6Qs6AwpCzpDyoLOkLKgM6T/AeZJSP/tD27xAAAAAElFTkSuQmCC" style="width:100%;height:100%;object-fit:contain;border-radius:14px;"></div>
+    <h2 id="loginTitle" style="font-size:18px;color:#fff;">Welcome back</h2>
+    <p style="color:#94A3B8;font-size:12.5px;margin-top:6px;" id="loginSub">Enter your PIN to continue</p>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="keypad" id="keypad"></div>
+    <p id="loginMsg" style="color:#F87171;font-size:12px;margin-top:14px;min-height:16px;"></p>
+    <p id="forgotLink" style="color:#5EEAD4;font-size:12px;margin-top:6px;cursor:pointer;text-decoration:underline;">Forgot PIN?</p>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app">
+<div class="shell">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="brand">
+      <div class="logo"><img src="data:image/png;base64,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" style="width:100%;height:100%;object-fit:contain;border-radius:9px;"></div>
+      <div>
+        <div class="name" id="shopNameSide">YF Marketing</div>
+        <div class="sub">Inventory &amp; Billing</div>
+      </div>
+    </div>
+    <div class="nav" id="navMain"></div>
+    <div class="sync-pill"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Local only</span></div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <h2 id="viewTitle">Dashboard</h2>
+      <div class="actions" id="topbarActions"></div>
+    </div>
+    <div class="content" id="content">
+
+      <!-- DASHBOARD -->
+      <div class="view" id="view-dashboard">
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="dashExportCsv">⬇ Download All Sales (Excel/CSV)</button>
+          <button class="btn btn-sm btn-amber" id="dashExportPdf">⬇ Download All Sales (PDF)</button>
+        </div>
+        <div class="grid grid-4" id="dashStats"></div>
+        <div class="section-title">Recent sales</div>
+        <div class="card pad">
+          <div class="table-wrap"><table id="dashRecentTable"><thead><tr><th>Invoice</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Date</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="grid grid-2" style="margin-top:16px;">
+          <div class="card pad">
+            <h4 style="font-size:13px;margin-bottom:12px;">Low stock</h4>
+            <div id="dashLowStock"></div>
+          </div>
+          <div class="card pad">
+            <h4 style="font-size:13px;margin-bottom:12px;">Due soon (credit &amp; cheque)</h4>
+            <div id="dashDue"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="view" id="view-inventory">
+        <div class="tabs">
+          <div class="tab active" data-invtab="phones">Phones</div>
+          <div class="tab" data-invtab="accessories">Accessories</div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="invSearch" placeholder="Search brand, model, IMEI...">
+          </div>
+          <button class="btn btn-primary" id="btnAddPhone">+ Add Phone</button>
+          <button class="btn" id="btnAddAccessory" style="display:none;">+ Add Accessory</button>
+        </div>
+        <div id="invPhonesWrap" class="card pad">
+          <div class="table-wrap"><table id="phonesTable"><thead><tr>
+            <th>Photo</th><th>Brand / Model</th><th>Color</th><th>Spec</th><th>IMEI</th><th>Cost</th><th>Sell</th><th>Status</th><th></th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+        <div id="invAccWrap" class="card pad" style="display:none;">
+          <div class="table-wrap"><table id="accTable"><thead><tr>
+            <th>Photo</th><th>Category</th><th>Name</th><th>Cost</th><th>Sell</th><th>Qty</th><th>Min</th><th></th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- CUSTOMERS -->
+      <div class="view" id="view-customers">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="custSearch" placeholder="Search customers...">
+          </div>
+          <button class="btn btn-primary" id="btnAddCustomer">+ Add Customer</button>
+        </div>
+        <div class="card pad">
+          <div class="table-wrap"><table id="custTable"><thead><tr>
+            <th>Name</th><th>Phone</th><th>Type</th><th>Total Purchases</th><th>Outstanding</th><th></th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- BILLING -->
+      <div class="view" id="view-billing">
+        <div class="pos-wrap">
+          <div>
+            <div class="chip-row" id="posFilters"></div>
+            <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+              <div class="search-wrap" style="max-width:none;margin-bottom:0;flex:1;min-width:140px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input id="posSearch" placeholder="Search products...">
+              </div>
+              <button class="btn btn-primary" id="btnScanToSell" style="flex-shrink:0;">📷 Scan IMEI</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:14px;">
+              <input id="posImeiManual" placeholder="Or type an IMEI number to sell it directly..." style="flex:1;">
+              <button class="btn" id="btnAddImeiSell" style="flex-shrink:0;">Add</button>
+            </div>
+            <div class="prod-grid" id="posGrid"></div>
+          </div>
+          <div class="card pad cart-panel">
+            <h4 style="font-size:14px;margin-bottom:10px;">Current Bill</h4>
+            <div class="field" style="position:relative;">
+              <label>Customer</label>
+              <input type="text" id="posCustomerInput" placeholder="Type name or phone (blank = walk-in)" autocomplete="off">
+              <input type="hidden" id="posCustomerId">
+              <div id="posCustomerDropdown" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:9px;max-height:190px;overflow-y:auto;z-index:6;box-shadow:var(--shadow);"></div>
+            </div>
+            <div id="cartItems" style="max-height:260px;overflow-y:auto;"></div>
+            <div id="cartEmpty" class="empty" style="padding:26px 8px;">
+              <div class="e-icon">🛒</div>
+              <div style="font-size:12.5px;">Tap a product to add it</div>
+            </div>
+            <div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;">
+                <span>Total</span><span id="cartTotal">Rs 0.00</span>
+              </div>
+            </div>
+            <div class="field" style="margin-top:12px;">
+              <label>Payment Type</label>
+              <select id="posPayment">
+                <option value="cash">Cash</option>
+                <option value="credit">Credit</option>
+                <option value="cheque">Cheque</option>
+              </select>
+            </div>
+            <div id="posCreditFields" style="display:none;">
+              <div class="field-row">
+                <div class="field"><label>Amount paid now</label><input type="number" id="posCreditPaidNow" min="0" value="0"></div>
+                <div class="field"><label>Due date (for balance)</label><input type="date" id="posDueDate"></div>
+              </div>
+              <p class="hint" id="posCreditRemainingHint"></p>
+            </div>
+            <div id="posChequeFields" style="display:none;">
+              <div class="field-row">
+                <div class="field"><label>Cheque No.</label><input id="posChequeNo"></div>
+                <div class="field"><label>Bank</label><input id="posBank"></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label>Cheque amount</label><input type="number" id="posChequeAmount" min="0"></div>
+                <div class="field"><label>Cheque date</label><input type="date" id="posChequeDate"></div>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnAddCheque">+ Add This Cheque</button>
+              <p class="hint">If the customer is paying with more than one cheque, add each one separately — they'll all be tracked individually.</p>
+              <div id="pendingChequesList" style="margin-top:8px;"></div>
+              <p class="hint" id="posChequeRemainingHint"></p>
+            </div>
+            <button class="btn btn-primary btn-block" id="btnCheckout" style="padding:12px;font-size:14.5px;margin-top:6px;">Complete Sale</button>
+            <button class="btn btn-ghost btn-block" id="btnClearCart" style="margin-top:6px;">Clear cart</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BILLS / SALES HISTORY -->
+      <div class="view" id="view-bills">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="billSearch" placeholder="Search invoice, customer, IMEI...">
+          </div>
+        </div>
+        <div class="card pad">
+          <div class="table-wrap"><table id="billsTable"><thead><tr>
+            <th>Invoice</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- CREDIT & CHEQUE -->
+      <div class="view" id="view-credit">
+        <div class="tabs">
+          <div class="tab active" data-crtab="credit">Credit Sales</div>
+          <div class="tab" data-crtab="cheque">Cheque Sales</div>
+        </div>
+        <div id="creditWrap" class="card pad">
+          <div class="table-wrap"><table id="creditTable"><thead><tr>
+            <th>Invoice</th><th>Customer</th><th>Total</th><th>Paid</th><th>Remaining</th><th>Due Date</th><th>Status</th><th></th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+        <div id="chequeWrap" class="card pad" style="display:none;">
+          <div class="table-wrap"><table id="chequeTable"><thead><tr>
+            <th>Invoice</th><th>Customer</th><th>Cheque No</th><th>Bank</th><th>Amount</th><th>Cheque Date</th><th>Status</th><th></th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="view" id="view-reports">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div class="chip-row" id="reportRange" style="margin-bottom:0;">
+            <div class="chip active" data-range="today">Today</div>
+            <div class="chip" data-range="week">This Week</div>
+            <div class="chip" data-range="month">This Month</div>
+            <div class="chip" data-range="all">All Time</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" id="btnExportSalesCsv">Download Excel/CSV</button>
+            <button class="btn btn-sm btn-amber" id="btnExportSalesPdf">Download PDF</button>
+          </div>
+        </div>
+        <div class="grid grid-4" id="repStats"></div>
+        <div class="grid grid-2" style="margin-top:16px;">
+          <div class="card pad">
+            <h4 style="font-size:13px;margin-bottom:12px;">Top selling products</h4>
+            <div id="repTopProducts"></div>
+          </div>
+          <div class="card pad">
+            <h4 style="font-size:13px;margin-bottom:12px;">Payment method split</h4>
+            <div id="repPaymentSplit"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPENSES -->
+      <div class="view" id="view-expenses">
+        <div style="display:flex;gap:10px;margin-bottom:14px;">
+          <button class="btn btn-primary" id="btnAddExpense">+ Add Expense</button>
+        </div>
+        <div class="grid grid-3" style="margin-bottom:16px;">
+          <div class="card stat-card"><div class="label">This month</div><div class="value" id="expMonthTotal">Rs 0</div></div>
+          <div class="card stat-card"><div class="label">Sales this month</div><div class="value" id="expSalesTotal">Rs 0</div></div>
+          <div class="card stat-card"><div class="label">Profit after expenses</div><div class="value" id="expNetProfit">Rs 0</div></div>
+        </div>
+        <div class="card pad">
+          <div class="table-wrap"><table id="expTable"><thead><tr><th>Category</th><th>Note</th><th>Amount</th><th>Date</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- SUPPLIERS -->
+      <div class="view" id="view-suppliers">
+        <div style="display:flex;gap:10px;margin-bottom:14px;">
+          <button class="btn btn-primary" id="btnAddSupplier">+ Add Supplier</button>
+        </div>
+        <div class="card pad">
+          <div class="table-wrap"><table id="supTable"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="view" id="view-settings">
+        <div class="grid grid-2">
+          <div class="card pad">
+            <h4 style="font-size:13px;margin-bottom:14px;">Shop details</h4>
+            <div class="field"><label>Shop name</label><input id="setShopName"></div>
+            <div class="field"><label>Currency symbol</label><input id="setCurrency" placeholder="Rs"></div>
+            <button class="btn btn-primary" id="btnSaveShop">Save</button>
+          </div>
+          <div class="card pad">
+            <h4 style="font-size:13px;margin-bottom:14px;">Appearance</h4>
+            <div class="field">
+              <label>Theme</label>
+              <select id="setTheme"><option value="light">Light</option><option value="dark">Dark</option></select>
+            </div>
+          </div>
+          <div class="card pad">
+            <h4 style="font-size:13px;margin-bottom:14px;">Change PIN</h4>
+            <div class="field"><label>Current PIN</label><input type="password" maxlength="6" id="curPin"></div>
+            <div class="field"><label>New PIN (4 digits)</label><input type="password" maxlength="4" id="newPin"></div>
+            <button class="btn btn-primary" id="btnChangePin">Update PIN</button>
+            <p class="hint">This PIN is a quick lock screen for privacy on this device. It is not encryption — anyone with direct access to the device's storage could bypass it, so it complements good physical device security rather than replacing it.</p>
+          </div>
+          <div class="card pad">
+            <h4 style="font-size:13px;margin-bottom:14px;">Backup &amp; Restore</h4>
+            <p class="hint" style="margin-bottom:12px;">Your data lives on this device. Export a backup file regularly, or connect a free cloud sync (see note below) so nothing is lost if this device is lost or reset.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnExportBackup">Export Backup (.json)</button>
+              <button class="btn" id="btnImportBackup">Import Backup</button>
+              <input type="file" id="fileImport" accept=".json" style="display:none;">
+            </div>
+          </div>
+          <div class="card pad" style="grid-column:1/-1;">
+            <h4 style="font-size:13px;margin-bottom:10px;">☁️ Cloud auto-sync (optional, free)</h4>
+            <p class="hint">This build stores everything locally in your browser (IndexedDB), so it works fully offline. To add silent, automatic cloud backup — so your data survives even if this phone is lost — create a free Firebase project and paste your config into the <code>CLOUD_SYNC_CONFIG</code> section near the top of the script in this file. Once added, the app will quietly sync every change in the background whenever it's online. Until then, please export a backup regularly from the button above.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Mobile bottom nav -->
+<div class="mobile-nav" id="mobileNav"></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ============ MODALS ============ -->
+<div class="overlay" id="modalPhone"><div class="modal">
+  <div class="modal-head"><h4 id="phoneModalTitle">Add Phone</h4><button class="icon-btn" data-close>&times;</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="phoneId">
+    <div class="field-row">
+      <div class="field" style="position:relative;">
+        <label>Brand *</label>
+        <input id="pBrand" placeholder="Samsung" autocomplete="off">
+        <div id="pBrandDropdown" class="combo-dropdown"></div>
+      </div>
+      <div class="field" style="position:relative;">
+        <label>Model *</label>
+        <input id="pModel" placeholder="Galaxy A54" autocomplete="off">
+        <div id="pModelDropdown" class="combo-dropdown"></div>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Color</label><input id="pColor"></div>
+      <div class="field" id="imeiFieldWrap"><label>IMEI</label><input id="pImei"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>RAM</label><input id="pRam" placeholder="8GB"></div>
+      <div class="field"><label>Storage</label><input id="pStorage" placeholder="128GB"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Purchase price *</label><input type="number" id="pCost"></div>
+      <div class="field"><label>Selling price *</label><input type="number" id="pSell"></div>
+    </div>
+    <div class="field"><label>Warranty</label><input id="pWarranty" placeholder="1 year"></div>
+    <div class="field"><label>Supplier</label><input id="pSupplier"></div>
+
+    <!-- ADD MODE: quantity + scan/collect IMEI numbers for each physical unit -->
+    <div id="addQtyImeiSection">
+      <div class="field">
+        <label>How many phones of this model? *</label>
+        <input type="number" id="pQty" min="1" value="1">
+        <p class="hint">Enter the exact number of physical units you're adding under this model, then scan or type each unit's IMEI number below.</p>
+      </div>
+      <div class="field">
+        <label>IMEI Numbers <span id="imeiProgress" style="color:var(--muted);font-weight:600;">(0 / 1 collected)</span></label>
+        <div style="display:flex;gap:8px;">
+          <input id="pImeiManual" placeholder="Type an IMEI manually...">
+          <button type="button" class="btn btn-sm" id="btnAddImeiManual">Add</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnScanInventory">📷 Scan IMEI</button>
+        </div>
+        <div id="pendingImeisList" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field"><label>Product photo</label><input type="file" accept="image/*" id="pPhoto"></div>
+      <div class="field"><label>IMEI sticker photo</label><input type="file" accept="image/*" id="pImeiPhoto"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="pNotes" rows="2"></textarea></div>
+  </div>
+  <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="btnSavePhone">Save Phone</button></div>
+</div></div>
+
+<div class="overlay" id="modalAcc"><div class="modal">
+  <div class="modal-head"><h4 id="accModalTitle">Add Accessory</h4><button class="icon-btn" data-close>&times;</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="accId">
+    <div class="field-row">
+      <div class="field"><label>Category *</label><input id="aCategory" placeholder="Charger"></div>
+      <div class="field"><label>Name *</label><input id="aName" placeholder="Fast Charger 25W"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Cost price *</label><input type="number" id="aCost"></div>
+      <div class="field"><label>Selling price *</label><input type="number" id="aSell"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Quantity *</label><input type="number" id="aQty"></div>
+      <div class="field"><label>Minimum stock</label><input type="number" id="aMin" value="2"></div>
+    </div>
+    <div class="field"><label>Supplier</label><input id="aSupplier"></div>
+    <div class="field"><label>Photo</label><input type="file" accept="image/*" id="aPhoto"></div>
+  </div>
+  <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="btnSaveAcc">Save Accessory</button></div>
+</div></div>
+
+<div class="overlay" id="modalCustomer"><div class="modal">
+  <div class="modal-head"><h4>Add Customer</h4><button class="icon-btn" data-close>&times;</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="custId">
+    <div class="field"><label>Name *</label><input id="cName"></div>
+    <div class="field-row">
+      <div class="field"><label>Phone *</label><input id="cPhone"></div>
+      <div class="field"><label>NIC</label><input id="cNic"></div>
+    </div>
+    <div class="field"><label>Address</label><input id="cAddress"></div>
+    <div class="field">
+      <label>Customer type</label>
+      <select id="cType"><option>Retail</option><option>Wholesale</option><option>Cash</option><option>Credit</option></select>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="btnSaveCustomer">Save Customer</button></div>
+</div></div>
+
+<div class="overlay" id="modalExpense"><div class="modal">
+  <div class="modal-head"><h4>Add Expense</h4><button class="icon-btn" data-close>&times;</button></div>
+  <div class="modal-body">
+    <div class="field">
+      <label>Category</label>
+      <select id="eCategory"><option>Electricity</option><option>Rent</option><option>Salary</option><option>Transport</option><option>Repair</option><option>Other</option></select>
+    </div>
+    <div class="field"><label>Note</label><input id="eNote"></div>
+    <div class="field"><label>Amount *</label><input type="number" id="eAmount"></div>
+    <div class="field"><label>Date</label><input type="date" id="eDate"></div>
+  </div>
+  <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="btnSaveExpense">Save Expense</button></div>
+</div></div>
+
+<div class="overlay" id="modalSupplier"><div class="modal">
+  <div class="modal-head"><h4>Add Supplier</h4><button class="icon-btn" data-close>&times;</button></div>
+  <div class="modal-body">
+    <div class="field"><label>Name *</label><input id="sName"></div>
+    <div class="field-row">
+      <div class="field"><label>Phone</label><input id="sPhone"></div>
+      <div class="field"><label>Email</label><input id="sEmail"></div>
+    </div>
+    <div class="field"><label>Address</label><input id="sAddress"></div>
+  </div>
+  <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="btnSaveSupplier">Save Supplier</button></div>
+</div></div>
+
+<div class="overlay" id="modalScanner"><div class="modal">
+  <div class="modal-head"><h4 id="scannerTitle">Scan IMEI</h4><button class="icon-btn" onclick="closeScanner()">&times;</button></div>
+  <div class="modal-body">
+    <div id="scannerRegion" style="width:100%;border-radius:10px;overflow:hidden;background:#000;"></div>
+    <p id="scannerStatus" class="hint" style="text-align:center;margin-top:10px;">Point the camera at the IMEI barcode/QR code on the box</p>
+  </div>
+  <div class="modal-foot"><button class="btn btn-primary btn-block" onclick="closeScanner()">Done Scanning</button></div>
+</div></div>
+
+<div class="overlay" id="modalImage"><div class="modal">
+  <div class="modal-head"><h4>IMEI Photo</h4><button class="icon-btn" data-close>&times;</button></div>
+  <div class="modal-body" style="text-align:center;"><img id="imageModalImg" style="max-width:100%;border-radius:10px;"></div>
+</div></div>
+
+<div class="overlay" id="modalCustHistory"><div class="modal wide">
+  <div class="modal-head"><h4 id="custHistoryTitle">Customer history</h4><button class="icon-btn" data-close>&times;</button></div>
+  <div class="modal-body">
+    <div class="grid grid-3" id="custHistoryStats" style="margin-bottom:16px;"></div>
+    <div class="table-wrap"><table id="custHistoryTable"><thead><tr>
+      <th>Invoice</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="modal-foot"><button class="btn" data-close>Close</button></div>
+</div></div>
+
+<div class="overlay" id="modalInvoice"><div class="modal">
+  <div class="modal-head"><h4>Invoice</h4><button class="icon-btn" data-close>&times;</button></div>
+  <div class="modal-body"><div class="invoice-box" id="invoiceContent"></div></div>
+  <div class="modal-foot" style="flex-wrap:wrap;">
+    <button class="btn" data-close>Close</button>
+    <button class="btn" id="btnCopyInvoice">Copy Text</button>
+    <button class="btn" id="btnDownloadInvoiceCsv">Download CSV</button>
+    <button class="btn btn-amber" id="btnShareWhatsapp">Share on WhatsApp</button>
+    <button class="btn btn-primary" onclick="window.print()">Print</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="modalConfirm"><div class="modal" style="max-width:360px;">
+  <div class="modal-body" style="text-align:center;padding-top:26px;">
+    <p id="confirmMsg" style="font-size:14px;font-weight:600;"></p>
+  </div>
+  <div class="modal-foot" style="justify-content:center;">
+    <button class="btn" data-close>Cancel</button>
+    <button class="btn btn-red" id="btnConfirmOk">Confirm</button>
+  </div>
+</div></div>
+
+<script>
+/* =========================================================================
+   CLOUD SYNC CONFIG (optional)
+   To enable silent auto-sync + off-device backup, create a free Firebase
+   project (firebase.google.com) with Firestore + Anonymous Auth enabled,
+   then paste your config below and set CLOUD_SYNC_ENABLED = true.
+   Until then, the app runs 100% locally in IndexedDB — fully functional,
+   just remember to export a backup from Settings occasionally.
+   ========================================================================= */
+const CLOUD_SYNC_ENABLED = false;
+const CLOUD_SYNC_CONFIG = {
+  apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: ""
+};
+
+/* =========================================================================
+   TINY INDEXEDDB WRAPPER
+   ========================================================================= */
+const DB_NAME = 'mdp_db', DB_VERSION = 1;
+const STORES = ['phones','accessories','customers','sales','expenses','suppliers','meta'];
+let dbInstance = null;
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e)=>{
+      const db = e.target.result;
+      STORES.forEach(name=>{
+        if(!db.objectStoreNames.contains(name)){
+          if(name==='meta') db.createObjectStore(name,{keyPath:'key'});
+          else db.createObjectStore(name,{keyPath:'id', autoIncrement:true});
+        }
+      });
+    };
+    req.onsuccess = (e)=>{ dbInstance = e.target.result; resolve(dbInstance); };
+    req.onerror = (e)=> reject(e);
+  });
+}
+function tx(store, mode='readonly'){ return dbInstance.transaction(store, mode).objectStore(store); }
+function dbGetAll(store){ return new Promise((res,rej)=>{ const r = tx(store).getAll(); r.onsuccess=()=>res(r.result); r.onerror=rej; }); }
+function dbGet(store,key){ return new Promise((res,rej)=>{ const r = tx(store).get(key); r.onsuccess=()=>res(r.result); r.onerror=rej; }); }
+function dbPut(store,val){ return new Promise((res,rej)=>{ const r = tx(store,'readwrite').put(val); r.onsuccess=()=>res(r.result); r.onerror=rej; }); }
+function dbDelete(store,key){ return new Promise((res,rej)=>{ const r = tx(store,'readwrite').delete(key); r.onsuccess=()=>res(); r.onerror=rej; }); }
+function dbClear(store){ return new Promise((res,rej)=>{ const r = tx(store,'readwrite').clear(); r.onsuccess=()=>res(); r.onerror=rej; }); }
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+let STATE = { phones:[], accessories:[], customers:[], sales:[], expenses:[], suppliers:[], settings:{} };
+let cart = []; // {type:'phone'|'accessory', id, name, price, qty, imei}
+let currentView = 'dashboard';
+
+function fmt(n){
+  const cur = STATE.settings.currency || 'Rs';
+  return cur + ' ' + (Number(n)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function toast(msg){
+  const el = document.createElement('div'); el.className='toast'; el.textContent=msg;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+function uid(){ return Date.now() + Math.floor(Math.random()*1000); }
+function downloadFile(filename, content, mime, successMsg){
+  try{
+    const blob = new Blob([content], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=> URL.revokeObjectURL(url), 1500);
+    if(successMsg) toast(successMsg);
+  }catch(err){
+    // Fallback for restricted/sandboxed browser environments that block blob downloads:
+    // open the content in a new tab so it can be saved manually (Ctrl+S / long-press > Save).
+    try{
+      const dataUrl = 'data:'+mime+';charset=utf-8,'+encodeURIComponent(content);
+      const win = window.open(dataUrl, '_blank');
+      if(!win) toast('Download blocked by browser — allow pop-ups/downloads for this site and try again');
+      else toast('Opened in a new tab - use your browser\'s Save/Download option');
+    }catch(err2){
+      toast('Download blocked in this environment. Try opening the app in a full browser tab.');
+    }
+  }
+}
+function fileToDataUrl(file){
+  return new Promise((res)=>{
+    if(!file){ res(null); return; }
+    const r = new FileReader(); r.onload = ()=>res(r.result); r.readAsDataURL(file);
+  });
+}
+
+/* =========================================================================
+   NAV CONFIG
+   ========================================================================= */
+const ICONS = {
+  dashboard:'<path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z"/>',
+  inventory:'<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+  customers:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/><circle cx="17" cy="9" r="2.7"/><path d="M22 20c0-2.8-1.9-5.2-4.5-6.4"/>',
+  billing:'<circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M2 3h3l2.6 12.6a2 2 0 002 1.6h8.8a2 2 0 002-1.6L22 7H6"/>',
+  bills:'<path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5"/><path d="M9 12h7M9 16h7M9 8h3"/>',
+  credit:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  reports:'<path d="M4 20V10M11 20V4M18 20v-7"/>',
+  expenses:'<circle cx="12" cy="12" r="9"/><path d="M9.5 15a2.5 2.5 0 002.7 2h.6a2.2 2.2 0 000-4.4h-1.6a2.2 2.2 0 010-4.4h.6a2.5 2.5 0 012.7 2M12 6v1.2M12 16.8V18"/>',
+  suppliers:'<path d="M3 9l2-5h14l2 5" /><path d="M5 9v10h14V9" /><path d="M9 21v-6h6v6"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.6 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.6 1z"/>'
+};
+const NAV = [
+  {id:'billing', label:'Billing'},
+  {id:'dashboard', label:'Dashboard'},
+  {id:'inventory', label:'Inventory'},
+  {id:'customers', label:'Customers'},
+  {id:'bills', label:'Bill History'},
+  {id:'credit', label:'Credit & Cheque'},
+  {id:'reports', label:'Reports'},
+  {id:'expenses', label:'Expenses'},
+  {id:'suppliers', label:'Suppliers'},
+  {id:'settings', label:'Settings'},
+];
+function svgIcon(name){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`; }
+
+function buildNav(){
+  const nav = document.getElementById('navMain');
+  nav.innerHTML = NAV.map(n=>`<button class="nav-item${n.id===currentView?' active':''}" data-nav="${n.id}">${svgIcon(n.id)}<span>${n.label}</span></button>`).join('');
+  nav.querySelectorAll('[data-nav]').forEach(b=> b.onclick = ()=> switchView(b.dataset.nav));
+
+  const mnavIds = ['billing','dashboard','inventory','customers','bills','settings'];
+  const mnav = document.getElementById('mobileNav');
+  mnav.innerHTML = mnavIds.map(id=>{
+    const n = NAV.find(x=>x.id===id);
+    return `<button data-nav="${id}" class="${id===currentView?'active':''}">${svgIcon(id)}<span>${n.label.split(' ')[0]}</span></button>`;
+  }).join('');
+  mnav.querySelectorAll('[data-nav]').forEach(b=> b.onclick = ()=> switchView(b.dataset.nav));
+}
+
+function switchView(id){
+  currentView = id;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.getElementById('viewTitle').textContent = NAV.find(n=>n.id===id).label;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.nav===id));
+  document.querySelectorAll('.mobile-nav button').forEach(b=>b.classList.toggle('active', b.dataset.nav===id));
+  renderView(id);
+}
+
+function renderView(id){
+  if(id==='dashboard') renderDashboard();
+  else if(id==='inventory') renderInventory();
+  else if(id==='customers') renderCustomers();
+  else if(id==='billing') renderBilling();
+  else if(id==='bills') renderBillsHistory();
+  else if(id==='credit') renderCreditCheque();
+  else if(id==='reports') renderReports('today');
+  else if(id==='expenses') renderExpenses();
+  else if(id==='suppliers') renderSuppliers();
+  else if(id==='settings') renderSettings();
+}
+
+/* =========================================================================
+   MODAL HELPERS
+   ========================================================================= */
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.overlay').forEach(ov=>{
+  ov.querySelectorAll('[data-close]').forEach(b=> b.onclick = ()=> ov.classList.remove('active'));
+  ov.addEventListener('click', (e)=>{
+    if(e.target===ov){
+      if(ov.id==='modalScanner') closeScanner(); // must stop the camera stream, not just hide the modal
+      else ov.classList.remove('active');
+    }
+  });
+});
+function confirmDialog(msg, onOk){
+  document.getElementById('confirmMsg').textContent = msg;
+  openModal('modalConfirm');
+  const btn = document.getElementById('btnConfirmOk');
+  const handler = ()=>{ closeModal('modalConfirm'); onOk(); btn.removeEventListener('click', handler); };
+  btn.addEventListener('click', handler);
+}
+
+/* =========================================================================
+   DASHBOARD
+   ========================================================================= */
+function renderDashboard(){
+  const sales = STATE.sales;
+  const today = todayStr();
+  const todaySales = sales.filter(s=>s.date.slice(0,10)===today);
+  const monthKey = today.slice(0,7);
+  const monthSales = sales.filter(s=>s.date.slice(0,7)===monthKey);
+  const sumField = (arr,f)=> arr.reduce((a,b)=>a+(b[f]||0),0);
+
+  const stats = [
+    {label:"Today's Sales", value: fmt(sumField(todaySales,'total'))},
+    {label:"Today's Profit", value: fmt(sumField(todaySales,'profit'))},
+    {label:'Monthly Sales', value: fmt(sumField(monthSales,'total'))},
+    {label:'Monthly Profit', value: fmt(sumField(monthSales,'profit'))},
+    {label:"Today's Bills", value: todaySales.length},
+    {label:'Pending Credits', value: sales.filter(s=>s.payment==='credit' && s.creditStatus!=='Paid').length},
+    {label:'Upcoming Cheques', value: sales.filter(s=>s.payment==='cheque' && getSaleCheques(s).some(c=>c.status!=='Cleared' && c.status!=='Returned')).length},
+    {label:'Total Phones', value: STATE.phones.filter(p=>p.status==='Available').length},
+  ];
+  document.getElementById('dashStats').innerHTML = stats.map(s=>`
+    <div class="card stat-card"><div class="label">${s.label}</div><div class="value">${s.value}</div></div>
+  `).join('');
+
+  const tbody = document.querySelector('#dashRecentTable tbody');
+  const recent = [...sales].sort((a,b)=> new Date(b.date)-new Date(a.date)).slice(0,8);
+  tbody.innerHTML = recent.length ? recent.map(s=>`
+    <tr><td>#${s.id}</td><td>${s.customerName||'Walk-in'}</td><td>${s.items.length}</td><td>${fmt(s.total)}</td>
+    <td>${paymentBadge(s)}</td><td>${new Date(s.date).toLocaleString()}</td></tr>
+  `).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No sales yet</td></tr>`;
+
+  const lowPhones = STATE.phones.filter(p=>p.status==='Available').length;
+  const lowAcc = STATE.accessories.filter(a=> a.qty <= (a.min||2));
+  document.getElementById('dashLowStock').innerHTML = lowAcc.length ? lowAcc.map(a=>`
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;">
+      <span>${a.name}</span><span class="badge badge-red">${a.qty} left</span>
+    </div>`).join('') : `<p style="color:var(--muted);font-size:12.5px;">No low stock alerts</p>`;
+
+  const due = sales.filter(s=> (s.payment==='credit' && s.creditStatus!=='Paid') || (s.payment==='cheque' && getSaleCheques(s).some(c=>c.status!=='Cleared' && c.status!=='Returned')));
+  document.getElementById('dashDue').innerHTML = due.length ? due.slice(0,6).map(s=>`
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;">
+      <span>#${s.id} · ${s.customerName||'—'}</span><span>${fmt(s.total)}</span>
+    </div>`).join('') : `<p style="color:var(--muted);font-size:12.5px;">Nothing due</p>`;
+}
+
+function paymentBadge(s){
+  if(s.payment==='cash') return `<span class="badge badge-green">Cash</span>`;
+  if(s.payment==='credit'){
+    const overdue = s.dueDate && new Date(s.dueDate) < new Date() && s.creditStatus!=='Paid';
+    const remaining = s.total - (s.paidAmount||0);
+    const label = s.creditStatus==='Paid' ? 'Paid' : `${fmt(remaining)} due`;
+    return `<span class="badge ${overdue?'badge-red':(s.creditStatus==='Paid'?'badge-green':'badge-amber')}">Credit · ${label}</span>`;
+  }
+  if(s.payment==='cheque'){
+    const cheques = getSaleCheques(s);
+    const allCleared = cheques.length && cheques.every(c=>c.status==='Cleared');
+    const anyReturned = cheques.some(c=>c.status==='Returned');
+    const label = cheques.length>1 ? `${cheques.length} cheques` : (cheques[0]?.status||'Pending');
+    return `<span class="badge ${anyReturned?'badge-red':(allCleared?'badge-green':'badge-teal')}">Cheque · ${label}</span>`;
+  }
+  return '';
+}
+/** Returns a sale's cheques as an array, synthesizing one from legacy singular fields if needed. */
+function getSaleCheques(s){
+  if(Array.isArray(s.cheques)) return s.cheques;
+  if(s.chequeNo || s.bank || s.chequeDate){
+    return [{ chequeNo:s.chequeNo, bank:s.bank, amount:s.total, chequeDate:s.chequeDate, status:s.chequeStatus||'Pending' }];
+  }
+  return [];
+}
+/** Plain-text status for a sale, used in tables/exports (Bills History, CSV/PDF). */
+function saleStatusLabel(s){
+  if(s.payment==='cash') return 'Completed';
+  if(s.payment==='credit') return s.creditStatus==='Paid' ? 'Paid' : 'Pending';
+  if(s.payment==='cheque'){
+    const cheques = getSaleCheques(s);
+    if(!cheques.length) return 'Pending';
+    if(cheques.some(c=>c.status==='Returned')) return 'Returned';
+    if(cheques.every(c=>c.status==='Cleared')) return 'Cleared';
+    return 'Pending';
+  }
+  return '';
+}
+
+/* =========================================================================
+   INVENTORY
+   ========================================================================= */
+let invTab = 'phones';
+document.querySelectorAll('[data-invtab]').forEach(t=> t.onclick = ()=>{
+  invTab = t.dataset.invtab;
+  document.querySelectorAll('[data-invtab]').forEach(x=>x.classList.toggle('active', x===t));
+  document.getElementById('invPhonesWrap').style.display = invTab==='phones' ? '' : 'none';
+  document.getElementById('invAccWrap').style.display = invTab==='accessories' ? '' : 'none';
+  document.getElementById('btnAddPhone').style.display = invTab==='phones' ? '' : 'none';
+  document.getElementById('btnAddAccessory').style.display = invTab==='accessories' ? '' : 'none';
+});
+
+function renderInventory(){
+  const q = (document.getElementById('invSearch').value||'').toLowerCase();
+  const phones = STATE.phones.filter(p=> !q || [p.brand,p.model,p.imei,p.barcode,p.color].join(' ').toLowerCase().includes(q));
+  const tbody = document.querySelector('#phonesTable tbody');
+  tbody.innerHTML = phones.length ? phones.map(p=>`
+    <tr>
+      <td>${p.photo?`<img src="${p.photo}" style="width:38px;height:38px;object-fit:cover;border-radius:8px;">`:'📱'}</td>
+      <td><b>${p.brand}</b> ${p.model}</td>
+      <td>${p.color||'—'}</td>
+      <td>${[p.ram,p.storage].filter(Boolean).join(' / ')||'—'}</td>
+      <td>${p.imei||p.barcode||'—'}${p.imeiPhoto?` <button class="icon-btn" style="width:24px;height:24px;display:inline-flex;" onclick="viewImeiPhoto(${p.id})" title="View IMEI photo">📷</button>`:''}</td>
+      <td>${fmt(p.cost)}</td>
+      <td>${fmt(p.sell)}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td style="white-space:nowrap;">
+        <button class="icon-btn" onclick="editPhone(${p.id})" title="Edit">${svgIcon('settings')}</button>
+        <button class="icon-btn" onclick="deletePhone(${p.id})" title="Delete">🗑</button>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="9" style="text-align:center;color:var(--muted);">No phones yet</td></tr>`;
+
+  const acc = STATE.accessories.filter(a=> !q || [a.name,a.category].join(' ').toLowerCase().includes(q));
+  const atbody = document.querySelector('#accTable tbody');
+  atbody.innerHTML = acc.length ? acc.map(a=>`
+    <tr>
+      <td>${a.photo?`<img src="${a.photo}" style="width:38px;height:38px;object-fit:cover;border-radius:8px;">`:'🎧'}</td>
+      <td>${a.category}</td><td>${a.name}</td><td>${fmt(a.cost)}</td><td>${fmt(a.sell)}</td>
+      <td>${a.qty <= (a.min||2) ? `<span class="badge badge-red">${a.qty}</span>` : a.qty}</td>
+      <td>${a.min||2}</td>
+      <td style="white-space:nowrap;">
+        <button class="icon-btn" onclick="editAcc(${a.id})">${svgIcon('settings')}</button>
+        <button class="icon-btn" onclick="deleteAcc(${a.id})">🗑</button>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No accessories yet</td></tr>`;
+}
+function statusBadge(s){
+  if(s==='Available') return `<span class="badge badge-green">Available</span>`;
+  if(s==='Reserved') return `<span class="badge badge-amber">Reserved</span>`;
+  return `<span class="badge badge-slate">Sold</span>`;
+}
+document.getElementById('invSearch').addEventListener('input', renderInventory);
+
+/* ---- Reusable combo-box autocomplete (Brand/Model, mirrors the customer combo box in Billing) ---- */
+function setupComboBox(inputEl, dropdownEl, getOptions){
+  function showMatches(){
+    const q = inputEl.value.trim().toLowerCase();
+    const options = getOptions();
+    const matches = q ? options.filter(o=> o.toLowerCase().includes(q)) : options;
+    if(!matches.length){ dropdownEl.style.display='none'; return; }
+    dropdownEl.innerHTML = matches.slice(0,8).map(o=>`<div class="combo-opt">${o}</div>`).join('');
+    dropdownEl.style.display='block';
+    dropdownEl.querySelectorAll('.combo-opt').forEach(opt=>{
+      opt.onmousedown = (e)=>{ e.preventDefault(); inputEl.value = opt.textContent; dropdownEl.style.display='none'; };
+    });
+  }
+  inputEl.addEventListener('input', showMatches);
+  inputEl.addEventListener('focus', showMatches);
+  inputEl.addEventListener('blur', ()=> setTimeout(()=> dropdownEl.style.display='none', 120));
+}
+let comboBoxesWired = false;
+function initPhoneCombos(){
+  if(comboBoxesWired) return;
+  comboBoxesWired = true;
+  setupComboBox(
+    document.getElementById('pBrand'),
+    document.getElementById('pBrandDropdown'),
+    ()=> [...new Set(STATE.phones.map(p=>p.brand).filter(Boolean))].sort()
+  );
+  setupComboBox(
+    document.getElementById('pModel'),
+    document.getElementById('pModelDropdown'),
+    ()=>{
+      const brandTyped = document.getElementById('pBrand').value.trim().toLowerCase();
+      const models = STATE.phones.filter(p=> !brandTyped || p.brand.toLowerCase()===brandTyped).map(p=>p.model);
+      return [...new Set(models.filter(Boolean))].sort();
+    }
+  );
+}
+
+let pendingImeis = [];
+
+document.getElementById('btnAddPhone').onclick = ()=>{
+  initPhoneCombos();
+  document.getElementById('phoneModalTitle').textContent = 'Add Phone';
+  ['phoneId','pBrand','pModel','pColor','pImei','pRam','pStorage','pCost','pSell','pWarranty','pSupplier','pNotes','pImeiManual'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pPhoto').value=''; document.getElementById('pImeiPhoto').value='';
+  document.getElementById('pQty').value = 1;
+  pendingImeis = [];
+  renderPendingImeisList();
+  document.getElementById('addQtyImeiSection').style.display = '';
+  document.getElementById('imeiFieldWrap').style.display = 'none';
+  openModal('modalPhone');
+};
+window.editPhone = async (id)=>{
+  initPhoneCombos();
+  const p = STATE.phones.find(x=>x.id===id); if(!p) return;
+  document.getElementById('phoneModalTitle').textContent = 'Edit Phone';
+  document.getElementById('phoneId').value = p.id;
+  document.getElementById('pBrand').value = p.brand||'';
+  document.getElementById('pModel').value = p.model||'';
+  document.getElementById('pColor').value = p.color||'';
+  document.getElementById('pImei').value = p.imei || p.barcode || ''; // migrates legacy barcode-only records
+  document.getElementById('pRam').value = p.ram||'';
+  document.getElementById('pStorage').value = p.storage||'';
+  document.getElementById('pCost').value = p.cost||'';
+  document.getElementById('pSell').value = p.sell||'';
+  document.getElementById('pWarranty').value = p.warranty||'';
+  document.getElementById('pSupplier').value = p.supplier||'';
+  document.getElementById('pNotes').value = p.notes||'';
+  document.getElementById('pPhoto').value=''; document.getElementById('pImeiPhoto').value='';
+  document.getElementById('addQtyImeiSection').style.display = 'none';
+  document.getElementById('imeiFieldWrap').style.display = '';
+  openModal('modalPhone');
+};
+/* ---- IMEI collection helpers (Add-mode bulk stock entry) ---- */
+function isDuplicateImei(code){
+  return STATE.phones.some(p=>p.imei===code || p.barcode===code) || pendingImeis.includes(code);
+}
+function renderPendingImeisList(){
+  const qty = Math.max(1, parseInt(document.getElementById('pQty').value)||1);
+  document.getElementById('imeiProgress').textContent = `(${pendingImeis.length} / ${qty} collected)`;
+  document.getElementById('pendingImeisList').innerHTML = pendingImeis.map((code,idx)=>`
+    <span class="imei-chip">${code} <button type="button" onclick="removePendingImei(${idx})">&times;</button></span>
+  `).join('');
+}
+window.removePendingImei = (idx)=>{ pendingImeis.splice(idx,1); renderPendingImeisList(); };
+document.getElementById('pQty').addEventListener('input', renderPendingImeisList);
+document.getElementById('btnAddImeiManual').onclick = ()=>{
+  const input = document.getElementById('pImeiManual');
+  const code = input.value.trim();
+  if(!code){ return; }
+  if(isDuplicateImei(code)){ toast('That IMEI is already in inventory or already added'); return; }
+  pendingImeis.push(code);
+  input.value = '';
+  renderPendingImeisList();
+};
+document.getElementById('pImeiManual').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){ e.preventDefault(); document.getElementById('btnAddImeiManual').click(); }
+});
+document.getElementById('btnScanInventory').onclick = ()=> openScanner('inventory');
+
+document.getElementById('btnSavePhone').onclick = async ()=>{
+  const brand = document.getElementById('pBrand').value.trim();
+  const model = document.getElementById('pModel').value.trim();
+  const cost = parseFloat(document.getElementById('pCost').value)||0;
+  const sell = parseFloat(document.getElementById('pSell').value)||0;
+  const idVal = document.getElementById('phoneId').value;
+
+  if(!brand || !model || !cost || !sell){ toast('Brand, model, purchase price and selling price are required'); return; }
+
+  const photoFile = document.getElementById('pPhoto').files[0];
+  const imeiPhotoFile = document.getElementById('pImeiPhoto').files[0];
+  const photo = photoFile ? await fileToDataUrl(photoFile) : (idVal ? STATE.phones.find(p=>p.id==idVal)?.photo : null);
+  const imeiPhoto = imeiPhotoFile ? await fileToDataUrl(imeiPhotoFile) : (idVal ? STATE.phones.find(p=>p.id==idVal)?.imeiPhoto : null);
+
+  const shared = {
+    brand, model, cost, sell, photo, imeiPhoto,
+    color:document.getElementById('pColor').value.trim(),
+    ram:document.getElementById('pRam').value.trim(),
+    storage:document.getElementById('pStorage').value.trim(),
+    warranty:document.getElementById('pWarranty').value.trim(),
+    supplier:document.getElementById('pSupplier').value.trim(),
+    notes:document.getElementById('pNotes').value.trim(),
+  };
+
+  if(idVal){
+    // EDIT MODE: single existing unit — preserve any fields not shown in this form (e.g. a legacy barcode value)
+    const existing = STATE.phones.find(p=>p.id==idVal);
+    const imei = document.getElementById('pImei').value.trim();
+    const obj = { ...existing, ...shared, imei, id:Number(idVal), status: existing?.status || 'Available' };
+    await dbPut('phones', obj);
+    await reloadStore('phones');
+    closeModal('modalPhone');
+    toast('Phone updated');
+    renderInventory();
+    return;
+  }
+
+  // ADD MODE: bulk-create one record per scanned/entered IMEI number
+  const qty = Math.max(1, parseInt(document.getElementById('pQty').value)||1);
+  if(pendingImeis.length !== qty){
+    toast(`Please collect exactly ${qty} IMEI number(s) — you have ${pendingImeis.length} so far`);
+    return;
+  }
+  for(const imei of pendingImeis){
+    await dbPut('phones', { ...shared, imei, status:'Available' });
+  }
+  await reloadStore('phones');
+  closeModal('modalPhone');
+  toast(`${qty} phone(s) added under ${brand} ${model}`);
+  renderInventory();
+};
+window.viewImeiPhoto = (id)=>{
+  const p = STATE.phones.find(x=>x.id===id); if(!p || !p.imeiPhoto) return;
+  document.getElementById('imageModalImg').src = p.imeiPhoto;
+  openModal('modalImage');
+};
+window.deletePhone = (id)=> confirmDialog('Delete this phone from inventory?', async ()=>{
+  await dbDelete('phones', id); await reloadStore('phones'); renderInventory(); toast('Phone deleted');
+});
+
+document.getElementById('btnAddAccessory').onclick = ()=>{
+  document.getElementById('accModalTitle').textContent = 'Add Accessory';
+  ['accId','aCategory','aName','aCost','aSell','aQty','aSupplier'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('aMin').value = 2;
+  openModal('modalAcc');
+};
+window.editAcc = (id)=>{
+  const a = STATE.accessories.find(x=>x.id===id); if(!a) return;
+  document.getElementById('accModalTitle').textContent = 'Edit Accessory';
+  document.getElementById('accId').value = a.id;
+  document.getElementById('aCategory').value = a.category||'';
+  document.getElementById('aName').value = a.name||'';
+  document.getElementById('aCost').value = a.cost||'';
+  document.getElementById('aSell').value = a.sell||'';
+  document.getElementById('aQty').value = a.qty||'';
+  document.getElementById('aMin').value = a.min||2;
+  document.getElementById('aSupplier').value = a.supplier||'';
+  openModal('modalAcc');
+};
+document.getElementById('btnSaveAcc').onclick = async ()=>{
+  const category = document.getElementById('aCategory').value.trim();
+  const name = document.getElementById('aName').value.trim();
+  if(!category || !name){ toast('Category and name are required'); return; }
+  const idVal = document.getElementById('accId').value;
+  const photoFile = document.getElementById('aPhoto').files[0];
+  const photo = photoFile ? await fileToDataUrl(photoFile) : (idVal ? STATE.accessories.find(a=>a.id==idVal)?.photo : null);
+  const obj = {
+    category, name, photo,
+    cost: parseFloat(document.getElementById('aCost').value)||0,
+    sell: parseFloat(document.getElementById('aSell').value)||0,
+    qty: parseInt(document.getElementById('aQty').value)||0,
+    min: parseInt(document.getElementById('aMin').value)||2,
+    supplier: document.getElementById('aSupplier').value.trim(),
+  };
+  if(idVal){ obj.id = Number(idVal); }
+  await dbPut('accessories', obj);
+  await reloadStore('accessories');
+  closeModal('modalAcc');
+  toast('Accessory saved');
+  renderInventory();
+};
+window.deleteAcc = (id)=> confirmDialog('Delete this accessory?', async ()=>{
+  await dbDelete('accessories', id); await reloadStore('accessories'); renderInventory(); toast('Accessory deleted');
+});
+
+/* =========================================================================
+   CUSTOMERS
+   ========================================================================= */
+function renderCustomers(){
+  const q = (document.getElementById('custSearch').value||'').toLowerCase();
+  const list = STATE.customers.filter(c=> !q || [c.name,c.phone].join(' ').toLowerCase().includes(q));
+  const tbody = document.querySelector('#custTable tbody');
+  tbody.innerHTML = list.length ? list.map(c=>{
+    const bal = customerBalance(c.id);
+    return `<tr>
+      <td>${c.name}</td><td>${c.phone||'—'}</td><td><span class="badge badge-slate">${c.type||'Retail'}</span></td>
+      <td>${fmt(customerTotalPurchases(c.id))}</td>
+      <td>${bal>0?`<span class="badge badge-amber">${fmt(bal)}</span>`:'—'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-sm" onclick="showCustomerHistory(${c.id})">History</button>
+        <button class="icon-btn" onclick="editCustomer(${c.id})">${svgIcon('settings')}</button>
+        <button class="icon-btn" onclick="deleteCustomer(${c.id})">🗑</button>
+      </td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No customers yet</td></tr>`;
+  fillCustomerSelect();
+}
+function customerTotalPurchases(id){ return STATE.sales.filter(s=>s.customerId===id).reduce((a,s)=>a+s.total,0); }
+function customerBalance(id){
+  return STATE.sales.filter(s=>s.customerId===id && s.payment==='credit' && s.creditStatus!=='Paid')
+    .reduce((a,s)=>a + (s.total - (s.paidAmount||0)),0);
+}
+document.getElementById('custSearch').addEventListener('input', renderCustomers);
+document.getElementById('btnAddCustomer').onclick = ()=>{
+  ['custId','cName','cPhone','cNic','cAddress'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cType').value = 'Retail';
+  openModal('modalCustomer');
+};
+window.editCustomer = (id)=>{
+  const c = STATE.customers.find(x=>x.id===id); if(!c) return;
+  document.getElementById('custId').value = c.id;
+  document.getElementById('cName').value = c.name||'';
+  document.getElementById('cPhone').value = c.phone||'';
+  document.getElementById('cNic').value = c.nic||'';
+  document.getElementById('cAddress').value = c.address||'';
+  document.getElementById('cType').value = c.type||'Retail';
+  openModal('modalCustomer');
+};
+document.getElementById('btnSaveCustomer').onclick = async ()=>{
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  if(!name || !phone){ toast('Name and phone are required'); return; }
+  const idVal = document.getElementById('custId').value;
+  const obj = { name, phone, nic:document.getElementById('cNic').value.trim(), address:document.getElementById('cAddress').value.trim(), type:document.getElementById('cType').value };
+  if(idVal) obj.id = Number(idVal);
+  await dbPut('customers', obj);
+  await reloadStore('customers');
+  closeModal('modalCustomer');
+  toast('Customer saved');
+  renderCustomers();
+};
+window.deleteCustomer = (id)=> confirmDialog('Delete this customer?', async ()=>{
+  await dbDelete('customers', id); await reloadStore('customers'); renderCustomers(); toast('Customer deleted');
+});
+window.showCustomerHistory = (id)=>{
+  const c = STATE.customers.find(x=>x.id===id); if(!c) return;
+  document.getElementById('custHistoryTitle').textContent = `${c.name} · ${c.phone}`;
+  const sales = STATE.sales.filter(s=>s.customerId===id).sort((a,b)=> new Date(b.date)-new Date(a.date));
+  const total = sales.reduce((a,s)=>a+s.total,0);
+  const bal = customerBalance(id);
+  document.getElementById('custHistoryStats').innerHTML = `
+    <div class="card stat-card"><div class="label">Total Purchases</div><div class="value">${fmt(total)}</div></div>
+    <div class="card stat-card"><div class="label">Total Bills</div><div class="value">${sales.length}</div></div>
+    <div class="card stat-card"><div class="label">Outstanding Balance</div><div class="value">${fmt(bal)}</div></div>
+  `;
+  document.querySelector('#custHistoryTable tbody').innerHTML = sales.length ? sales.map(s=>`
+    <tr>
+      <td>#${s.id}</td><td>${s.items.map(i=>i.name).join(', ')}</td><td>${fmt(s.total)}</td>
+      <td>${paymentBadge(s)}</td>
+      <td>${saleStatusLabel(s)}</td>
+      <td>${new Date(s.date).toLocaleDateString()}</td>
+      <td><button class="btn btn-sm" onclick="showInvoiceById(${s.id})">View</button></td>
+    </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No sales with this customer yet</td></tr>`;
+  openModal('modalCustHistory');
+};
+function fillCustomerSelect(){ /* kept for compatibility; autocomplete is wired via initCustomerAutocomplete() */ }
+
+let custAutocompleteWired = false;
+function initCustomerAutocomplete(){
+  if(custAutocompleteWired) return;
+  custAutocompleteWired = true;
+  const input = document.getElementById('posCustomerInput');
+  const idField = document.getElementById('posCustomerId');
+  const dropdown = document.getElementById('posCustomerDropdown');
+
+  function showMatches(){
+    const q = input.value.trim().toLowerCase();
+    idField.value = ''; // typing invalidates a prior selection until re-picked
+    if(!q){ dropdown.style.display='none'; return; }
+    const matches = STATE.customers.filter(c=> (c.name+' '+c.phone).toLowerCase().includes(q)).slice(0,8);
+    if(!matches.length){
+      dropdown.innerHTML = `<div style="padding:10px 12px;font-size:12.5px;color:var(--muted);">No match — will bill as walk-in, or add this customer first</div>`;
+      dropdown.style.display='block';
+      return;
+    }
+    dropdown.innerHTML = matches.map(c=>`
+      <div class="cust-opt" data-id="${c.id}" style="padding:9px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line);">
+        <b>${c.name}</b> <span style="color:var(--muted);">· ${c.phone}</span>
+      </div>`).join('');
+    dropdown.style.display='block';
+    dropdown.querySelectorAll('.cust-opt').forEach(opt=>{
+      opt.onmousedown = (e)=>{ // mousedown fires before blur
+        e.preventDefault();
+        const c = STATE.customers.find(x=>x.id===Number(opt.dataset.id));
+        input.value = `${c.name} · ${c.phone}`;
+        idField.value = c.id;
+        dropdown.style.display='none';
+      };
+    });
+  }
+  input.addEventListener('input', showMatches);
+  input.addEventListener('focus', showMatches);
+  input.addEventListener('blur', ()=> setTimeout(()=> dropdown.style.display='none', 120));
+}
+function resetCustomerField(){
+  document.getElementById('posCustomerInput').value = '';
+  document.getElementById('posCustomerId').value = '';
+  document.getElementById('posCustomerDropdown').style.display = 'none';
+}
+
+/* =========================================================================
+   IMEI SCANNER (camera-based, shared by Inventory add & Billing)
+   ========================================================================= */
+let html5QrCode = null;
+let scannerMode = null; // 'inventory' | 'billing'
+let lastScanCode = null;
+let lastScanTime = 0;
+
+function openScanner(mode){
+  if(typeof Html5Qrcode === 'undefined'){
+    toast('Scanner failed to load — check your internet connection and try again');
+    return;
+  }
+
+  // The single most common reason camera scanning silently fails: browsers
+  // only allow camera access (getUserMedia) on secure origins. Opening this
+  // file directly (file://) or over plain http:// will always fail here —
+  // this needs to be served over https (which GitHub Pages does automatically)
+  // or accessed via http://localhost during local testing.
+  if(!window.isSecureContext){
+    scannerMode = mode;
+    document.getElementById('scannerTitle').textContent = 'Camera unavailable';
+    openModal('modalScanner');
+    document.getElementById('scannerStatus').textContent =
+      'Camera access needs a secure (https) connection. This works once the app is hosted on GitHub Pages, but not when opened as a local file or over plain http.';
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    scannerMode = mode;
+    document.getElementById('scannerTitle').textContent = 'Camera unavailable';
+    openModal('modalScanner');
+    document.getElementById('scannerStatus').textContent =
+      'This browser does not support camera access. Try the latest Chrome (Android) or Safari (iPhone), not an in-app browser like Facebook/Instagram.';
+    return;
+  }
+
+  scannerMode = mode;
+  lastScanCode = null; lastScanTime = 0;
+  document.getElementById('scannerTitle').textContent = mode==='inventory' ? 'Scan Phone IMEI' : 'Scan IMEI to Sell';
+  document.getElementById('scannerStatus').textContent = 'Starting camera...';
+  openModal('modalScanner');
+
+  // Give the browser one paint frame to actually lay out #scannerRegion
+  // (now visible for the first time) before Html5Qrcode measures its
+  // dimensions — starting the camera in the same synchronous tick as
+  // opening the modal can otherwise measure a zero-size container.
+  requestAnimationFrame(()=> setTimeout(startCameraScanner, 50));
+}
+
+function startCameraScanner(){
+  try{
+    html5QrCode = new Html5Qrcode('scannerRegion', {
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.CODE_93,
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E,
+        Html5QrcodeSupportedFormats.CODABAR,
+        Html5QrcodeSupportedFormats.ITF,
+        Html5QrcodeSupportedFormats.QR_CODE,
+      ],
+      verbose: false,
+    });
+  } catch(e){
+    document.getElementById('scannerStatus').textContent = 'Scanner failed to initialize: ' + (e?.message || e);
+    return;
+  }
+  const config = {
+    fps:10,
+    qrbox:{ width:260, height:130 },
+    showTorchButtonIfSupported: true, // helps a lot scanning barcodes in dim shop lighting
+  };
+  html5QrCode.start({ facingMode:'environment' }, config, onScanSuccess, ()=>{})
+    .then(()=>{ document.getElementById('scannerStatus').textContent = 'Point the camera at the IMEI barcode/QR code on the box'; })
+    .catch(err=>{
+      const msg = String(err?.message || err || '');
+      let friendly = 'Camera error: ' + msg;
+      if(/NotAllowedError|Permission denied/i.test(msg)) friendly = 'Camera permission was denied. Check your browser/site settings and allow camera access, then try again.';
+      else if(/NotFoundError/i.test(msg)) friendly = 'No camera was found on this device.';
+      else if(/NotReadableError/i.test(msg)) friendly = 'The camera is already in use by another app. Close other camera apps and try again.';
+      document.getElementById('scannerStatus').textContent = friendly;
+    });
+}
+function onScanSuccess(decodedText){
+  const code = decodedText.trim();
+  const now = Date.now();
+  if(code === lastScanCode && now - lastScanTime < 2000) return; // ignore rapid repeat reads of the same code
+  lastScanCode = code; lastScanTime = now;
+
+  if(scannerMode === 'inventory') handleInventoryScan(code);
+  else if(scannerMode === 'billing') handleBillingScan(code);
+}
+function closeScanner(){
+  if(html5QrCode){
+    html5QrCode.stop().then(()=>html5QrCode.clear()).catch(()=>{});
+    html5QrCode = null;
+  }
+  closeModal('modalScanner');
+}
+
+function handleInventoryScan(code){
+  const qty = Math.max(1, parseInt(document.getElementById('pQty').value)||1);
+  if(isDuplicateImei(code)){
+    document.getElementById('scannerStatus').textContent = `Already scanned/in inventory: ${code}`;
+    return;
+  }
+  pendingImeis.push(code);
+  renderPendingImeisList();
+  document.getElementById('scannerStatus').textContent = `Scanned: ${code} (${pendingImeis.length}/${qty})`;
+  if(pendingImeis.length >= qty){
+    toast(`All ${qty} unit(s) scanned`);
+    closeScanner();
+  }
+}
+
+/**
+ * Core logic for adding a phone to the current bill by its IMEI, shared by
+ * both the camera scanner and the manual "Add" button. Returns a result
+ * object rather than touching the DOM directly, so each caller can show
+ * feedback in its own appropriate place (scanner status line vs. a toast).
+ */
+function addPhoneToCartByImei(code){
+  const phone = STATE.phones.find(p=> p.imei===code || p.barcode===code);
+  if(!phone) return { ok:false, message:`IMEI not found in inventory: ${code}` };
+  if(phone.status !== 'Available') return { ok:false, message:`${phone.brand} ${phone.model} (${code}) is already sold` };
+  if(cart.find(c=>c.type==='phone' && c.phoneIds && c.phoneIds.includes(phone.id))){
+    return { ok:false, message:`Already in the current bill: ${code}` };
+  }
+  const groupKey = phone.brand+'|'+phone.model+'|'+phone.sell;
+  const existing = cart.find(c=>c.type==='phone' && c.groupKey===groupKey);
+  if(existing){ existing.phoneIds.push(phone.id); existing.qty++; }
+  else { cart.push({type:'phone', groupKey, name:phone.brand+' '+phone.model, price:phone.sell, phoneIds:[phone.id], qty:1}); }
+  renderCart();
+  return { ok:true, message:`✓ Added ${phone.brand} ${phone.model}` };
+}
+function handleBillingScan(code){
+  const result = addPhoneToCartByImei(code);
+  document.getElementById('scannerStatus').textContent = result.ok ? result.message + ' — keep scanning or tap Done' : result.message;
+}
+
+/* =========================================================================
+   BILLING (POS)
+   ========================================================================= */
+let posFilter = 'all';
+function renderBilling(){
+  initCustomerAutocomplete();
+  const brands = [...new Set(STATE.phones.map(p=>p.brand))];
+  const filters = ['all','Accessories', ...brands];
+  document.getElementById('posFilters').innerHTML = filters.map(f=>`<div class="chip ${posFilter===f?'active':''}" data-filter="${f}">${f==='all'?'All':f}</div>`).join('');
+  document.querySelectorAll('#posFilters .chip').forEach(c=> c.onclick = ()=>{ posFilter = c.dataset.filter; renderBilling(); });
+  renderPosGrid();
+  renderCart();
+}
+function renderPosGrid(){
+  const q = (document.getElementById('posSearch').value||'').toLowerCase();
+  let items = [];
+  if(posFilter !== 'Accessories'){
+    let phones = STATE.phones.filter(p=>p.status==='Available');
+    if(posFilter!=='all') phones = phones.filter(p=>p.brand===posFilter);
+    // group by brand+model+sell price for display, but keep individual IMEIs available
+    const groups = {};
+    phones.forEach(p=>{
+      const key = p.brand+'|'+p.model+'|'+p.sell;
+      if(!groups[key]) groups[key] = {brand:p.brand, model:p.model, sell:p.sell, photo:p.photo, units:[]};
+      groups[key].units.push(p);
+    });
+    items = items.concat(Object.values(groups).map(g=>({
+      type:'phone', groupKey:g.brand+'|'+g.model+'|'+g.sell, name:g.brand+' '+g.model, price:g.sell, photo:g.photo, stock:g.units.length, units:g.units
+    })));
+  }
+  if(posFilter==='all' || posFilter==='Accessories'){
+    let acc = STATE.accessories.filter(a=>a.qty>0);
+    items = items.concat(acc.map(a=>({type:'accessory', id:a.id, name:a.name, price:a.sell, photo:a.photo, stock:a.qty})));
+  }
+  if(q) items = items.filter(i=> i.name.toLowerCase().includes(q));
+
+  const grid = document.getElementById('posGrid');
+  grid.innerHTML = items.length ? items.map((i,idx)=>`
+    <div class="prod-card" data-idx="${idx}">
+      <span class="stock-tag ${i.stock<=2?'badge-red':'badge-teal'}" style="${i.stock<=2?'background:rgba(220,38,38,.14);color:#DC2626;':'background:rgba(15,118,110,.14);color:#0F766E;'}">${i.stock} left</span>
+      <div class="prod-thumb">${i.photo?`<img src="${i.photo}">`: (i.type==='phone'?'📱':'🎧')}</div>
+      <div class="prod-name">${i.name}</div>
+      <div class="prod-price">${fmt(i.price)}</div>
+    </div>
+  `).join('') : `<div class="empty" style="grid-column:1/-1;"><div class="e-icon">📦</div>No products found</div>`;
+
+  grid.querySelectorAll('.prod-card').forEach(card=>{
+    card.onclick = ()=>{
+      const item = items[Number(card.dataset.idx)];
+      addToCart(item);
+    };
+  });
+}
+document.getElementById('posSearch').addEventListener('input', renderPosGrid);
+document.getElementById('btnScanToSell').onclick = ()=> openScanner('billing');
+function handleBillingScanManual(code){
+  const result = addPhoneToCartByImei(code);
+  toast(result.message);
+}
+document.getElementById('btnAddImeiSell').onclick = ()=>{
+  const input = document.getElementById('posImeiManual');
+  const code = input.value.trim();
+  if(!code){ toast('Enter an IMEI number first'); return; }
+  handleBillingScanManual(code);
+  input.value = '';
+};
+document.getElementById('posImeiManual').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){ e.preventDefault(); document.getElementById('btnAddImeiSell').click(); }
+});
+
+function addToCart(item){
+  if(item.type==='phone'){
+    const existing = cart.find(c=>c.type==='phone' && c.groupKey===item.groupKey);
+    const usedIds = existing ? existing.phoneIds : [];
+    const unit = item.units.find(u=> !usedIds.includes(u.id));
+    if(!unit){ toast('No more stock available for this model'); return; }
+    if(existing){ existing.phoneIds.push(unit.id); existing.qty++; }
+    else { cart.push({type:'phone', groupKey:item.groupKey, name:item.name, price:item.price, phoneIds:[unit.id], qty:1}); }
+  } else {
+    const acc = STATE.accessories.find(a=>a.id===item.id);
+    const existing = cart.find(c=>c.type==='accessory' && c.accId===item.id);
+    const inCartQty = existing?existing.qty:0;
+    if(inCartQty+1 > acc.qty){ toast('Not enough stock'); return; }
+    if(existing) existing.qty += 1;
+    else cart.push({type:'accessory', accId:item.id, name:item.name, price:item.price, qty:1});
+  }
+  renderCart();
+}
+function changeQty(idx, delta){
+  const c = cart[idx];
+  if(c.type==='accessory'){
+    const acc = STATE.accessories.find(a=>a.id===c.accId);
+    const newQty = c.qty+delta;
+    if(newQty<1){ cart.splice(idx,1); }
+    else if(newQty > acc.qty){ toast('Not enough stock'); }
+    else c.qty = newQty;
+  } else if(c.type==='phone'){
+    if(delta>0){
+      const available = STATE.phones.filter(p=> p.status==='Available' && (p.brand+'|'+p.model+'|'+p.sell)===c.groupKey && !c.phoneIds.includes(p.id));
+      if(!available.length){ toast('No more stock available for this model'); return; }
+      c.phoneIds.push(available[0].id);
+      c.qty++;
+    } else {
+      c.phoneIds.pop();
+      c.qty--;
+      if(c.qty<=0) cart.splice(idx,1);
+    }
+  }
+  renderCart();
+}
+function phoneUnitCodes(c){
+  return c.phoneIds
+    ? c.phoneIds.map(id=>{ const p=STATE.phones.find(x=>x.id===id); return p?(p.imei||p.barcode):null; }).filter(Boolean)
+    : (c.imei ? [c.imei] : []); // legacy single-unit cart/sale lines saved before this update
+}
+function renderCart(){
+  const wrap = document.getElementById('cartItems');
+  const empty = document.getElementById('cartEmpty');
+  if(!cart.length){ wrap.innerHTML=''; empty.style.display='block'; }
+  else{
+    empty.style.display='none';
+    wrap.innerHTML = cart.map((c,idx)=>{
+      const codes = c.type==='phone' ? phoneUnitCodes(c) : [];
+      const codesLine = codes.length ? `<div class="p" style="font-size:10.5px;">${codes.join(', ')}</div>` : '';
+      return `
+      <div class="cart-item">
+        <div class="info"><div class="n">${c.name}</div><div class="p">${fmt(c.price)} each</div>${codesLine}</div>
+        <div class="qty-ctrl">
+          <button onclick="changeQty(${idx},-1)">−</button><span>${c.qty}</span>
+          <button onclick="changeQty(${idx},1)">+</button>
+        </div>
+      </div>
+    `;}).join('');
+  }
+  const total = cart.reduce((a,c)=>a+c.price*c.qty,0);
+  document.getElementById('cartTotal').textContent = fmt(total);
+  if(document.getElementById('posPayment').value==='credit') updateCreditHint();
+  if(document.getElementById('posPayment').value==='cheque') renderPendingCheques();
+}
+window.changeQty = changeQty;
+document.getElementById('btnClearCart').onclick = ()=>{ cart=[]; resetCustomerField(); renderCart(); };
+
+let pendingCheques = [];
+
+function cartTotal(){ return cart.reduce((a,c)=>a+c.price*c.qty,0); }
+
+function updateCreditHint(){
+  const total = cartTotal();
+  const paidNow = parseFloat(document.getElementById('posCreditPaidNow').value)||0;
+  const remaining = Math.max(0, total - paidNow);
+  document.getElementById('posCreditRemainingHint').textContent =
+    `Bill total ${fmt(total)} — remaining credit balance after this payment: ${fmt(remaining)}`;
+}
+document.getElementById('posCreditPaidNow').addEventListener('input', updateCreditHint);
+
+function renderPendingCheques(){
+  const total = cartTotal();
+  const coveredByCheques = pendingCheques.reduce((a,c)=>a+c.amount,0);
+  document.getElementById('pendingChequesList').innerHTML = pendingCheques.map((c,idx)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;">
+      <span>${c.chequeNo || '(no #)'} · ${c.bank || '—'} · ${c.chequeDate || '—'}</span>
+      <span style="display:flex;align-items:center;gap:8px;">
+        <b>${fmt(c.amount)}</b>
+        <button type="button" class="icon-btn" style="width:24px;height:24px;" onclick="removePendingCheque(${idx})">&times;</button>
+      </span>
+    </div>
+  `).join('');
+  const remaining = total - coveredByCheques;
+  document.getElementById('posChequeRemainingHint').textContent = pendingCheques.length
+    ? (remaining > 0.004
+        ? `Bill total ${fmt(total)} — cheques so far cover ${fmt(coveredByCheques)}, still need ${fmt(remaining)} more`
+        : remaining < -0.004
+          ? `Cheques total ${fmt(coveredByCheques)}, which is ${fmt(-remaining)} more than the bill total ${fmt(total)} — please check the amounts`
+          : `All ${fmt(total)} covered by ${pendingCheques.length} cheque(s) ✓`)
+    : `Bill total ${fmt(total)} — add at least one cheque to cover it`;
+}
+window.removePendingCheque = (idx)=>{ pendingCheques.splice(idx,1); renderPendingCheques(); };
+document.getElementById('btnAddCheque').onclick = ()=>{
+  const chequeNo = document.getElementById('posChequeNo').value.trim();
+  const bank = document.getElementById('posBank').value.trim();
+  const amount = parseFloat(document.getElementById('posChequeAmount').value)||0;
+  const chequeDate = document.getElementById('posChequeDate').value;
+  if(!chequeNo || !bank || amount<=0 || !chequeDate){ toast('Fill in cheque number, bank, amount, and date'); return; }
+  pendingCheques.push({ chequeNo, bank, amount, chequeDate, status:'Pending' });
+  document.getElementById('posChequeNo').value='';
+  document.getElementById('posBank').value='';
+  document.getElementById('posChequeAmount').value='';
+  document.getElementById('posChequeDate').value='';
+  renderPendingCheques();
+};
+
+document.getElementById('posPayment').addEventListener('change', (e)=>{
+  document.getElementById('posCreditFields').style.display = e.target.value==='credit'?'block':'none';
+  document.getElementById('posChequeFields').style.display = e.target.value==='cheque'?'block':'none';
+  if(e.target.value==='credit'){ document.getElementById('posCreditPaidNow').value = 0; updateCreditHint(); }
+  if(e.target.value==='cheque'){ pendingCheques = []; renderPendingCheques(); }
+});
+
+document.getElementById('btnCheckout').onclick = async ()=>{
+  if(!cart.length){ toast('Cart is empty'); return; }
+  const payment = document.getElementById('posPayment').value;
+  const custId = document.getElementById('posCustomerId').value ? Number(document.getElementById('posCustomerId').value) : null;
+  const customer = custId ? STATE.customers.find(c=>c.id===custId) : null;
+  const typedName = document.getElementById('posCustomerInput').value.trim();
+  const saleCustomerName = customer ? customer.name : (typedName || 'Walk-in');
+
+  const total = cart.reduce((a,c)=>a+c.price*c.qty,0);
+
+  if(payment==='cheque'){
+    if(!pendingCheques.length){ toast('Add at least one cheque before completing the sale'); return; }
+    const chequeSum = pendingCheques.reduce((a,c)=>a+c.amount,0);
+    if(Math.abs(chequeSum - total) > 0.01){
+      toast(`Cheque amounts (${fmt(chequeSum)}) must add up to the bill total (${fmt(total)})`);
+      return;
+    }
+  }
+
+  const profit = cart.reduce((a,c)=>{
+    if(c.type==='phone'){
+      const ids = c.phoneIds || (c.phoneId?[c.phoneId]:[]); // supports legacy single-unit lines
+      return a + ids.reduce((sum,id)=>{ const p=STATE.phones.find(x=>x.id===id); return sum + (c.price - (p?p.cost:0)); },0);
+    }
+    else { const acc = STATE.accessories.find(x=>x.id===c.accId); return a + (c.price - (acc?acc.cost:0))*c.qty; }
+  },0);
+
+  const sale = {
+    date: new Date().toISOString(),
+    customerId: custId, customerName: saleCustomerName,
+    items: cart.map(c=> c.type==='phone' ? {...c, codes: phoneUnitCodes(c)} : {...c}),
+    total, profit, payment,
+  };
+  if(payment==='credit'){
+    const paidAmount = parseFloat(document.getElementById('posCreditPaidNow').value)||0;
+    sale.dueDate = document.getElementById('posDueDate').value || null;
+    sale.paidAmount = Math.min(paidAmount, total);
+    sale.creditStatus = sale.paidAmount >= total ? 'Paid' : 'Pending';
+  }
+  if(payment==='cheque'){
+    sale.cheques = pendingCheques.map(c=>({...c}));
+  }
+  const saleId = await dbPut('sales', sale);
+  sale.id = saleId;
+
+  // update stock
+  for(const c of cart){
+    if(c.type==='phone'){
+      const ids = c.phoneIds || (c.phoneId?[c.phoneId]:[]); // supports legacy single-unit lines
+      for(const id of ids){
+        const p = STATE.phones.find(x=>x.id===id);
+        if(p){ p.status = 'Sold'; p.saleId = saleId; await dbPut('phones', p); }
+      }
+    } else {
+      const acc = STATE.accessories.find(x=>x.id===c.accId);
+      acc.qty -= c.qty;
+      await dbPut('accessories', acc);
+    }
+  }
+  await reloadStore('phones'); await reloadStore('accessories'); await reloadStore('sales');
+
+  cart = [];
+  pendingCheques = [];
+  resetCustomerField();
+  document.getElementById('posCreditPaidNow').value='0';
+  document.getElementById('posDueDate').value='';
+  document.getElementById('posChequeNo').value='';
+  document.getElementById('posBank').value='';
+  document.getElementById('posChequeAmount').value='';
+  document.getElementById('posChequeDate').value='';
+  document.getElementById('posPayment').value='cash';
+  document.getElementById('posCreditFields').style.display='none';
+  document.getElementById('posChequeFields').style.display='none';
+  renderBilling();
+  toast('Sale completed');
+  showInvoice(sale);
+  queueSync();
+};
+
+let lastInvoiceSale = null;
+function buildInvoiceText(sale){
+  const shop = STATE.settings.shopName || 'YF Marketing';
+  const lines = [];
+  lines.push(shop);
+  lines.push(`Invoice #${sale.id} · ${new Date(sale.date).toLocaleString()}`);
+  lines.push(`Customer: ${sale.customerName}`);
+  lines.push(`Payment: ${sale.payment.toUpperCase()}`);
+  lines.push('------------------------------');
+  sale.items.forEach(i=>{
+    const codesStr = i.codes && i.codes.length ? ' ('+i.codes.join(', ')+')' : (i.imei ? ' ('+i.imei+')' : '');
+    lines.push(`${i.name}${codesStr} ${i.qty>1?'x'+i.qty:''} - ${fmt(i.price*i.qty)}`);
+  });
+  lines.push('------------------------------');
+  lines.push(`TOTAL: ${fmt(sale.total)}`);
+  if(sale.payment==='credit'){
+    lines.push(`Paid now: ${fmt(sale.paidAmount||0)}`);
+    lines.push(`Remaining balance: ${fmt(sale.total-(sale.paidAmount||0))}`);
+    lines.push(`Due date: ${sale.dueDate||'—'}`);
+  }
+  if(sale.payment==='cheque'){
+    getSaleCheques(sale).forEach((c,idx)=> lines.push(`Cheque ${idx+1}: ${c.chequeNo||'—'} / ${c.bank||'—'} — ${fmt(c.amount)} (${c.chequeDate||'—'})`));
+  }
+  lines.push('Thank you for your business!');
+  return lines.join('\n');
+}
+document.getElementById('btnCopyInvoice').onclick = async ()=>{
+  if(!lastInvoiceSale) return;
+  try{
+    await navigator.clipboard.writeText(buildInvoiceText(lastInvoiceSale));
+    toast('Invoice text copied');
+  }catch(err){ toast('Could not copy — select and copy manually'); }
+};
+document.getElementById('btnDownloadInvoiceCsv').onclick = ()=>{
+  if(!lastInvoiceSale) return;
+  const s = lastInvoiceSale;
+  const status = saleStatusLabel(s);
+  const rows = [
+    ['Invoice','Date','Customer','Payment','Status','Total'],
+    [s.id, new Date(s.date).toLocaleString(), s.customerName, s.payment, status, s.total.toFixed(2)],
+    [],
+    ['Item','IMEI','Qty','Unit Price','Line Total']
+  ];
+  s.items.forEach(i=> rows.push([i.name, i.imei||'', i.qty, i.price.toFixed(2), (i.price*i.qty).toFixed(2)]));
+  const csv = rows.map(r=> r.map(cell=>{
+    const v = String(cell??'');
+    return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+  }).join(',')).join('\n');
+  downloadFile(`invoice-${s.id}.csv`, csv, 'text/csv', 'Bill downloaded as CSV');
+};
+document.getElementById('btnShareWhatsapp').onclick = ()=>{
+  if(!lastInvoiceSale) return;
+  const text = encodeURIComponent(buildInvoiceText(lastInvoiceSale));
+  const customer = STATE.customers.find(c=>c.id===lastInvoiceSale.customerId);
+  const phoneDigits = customer && customer.phone ? customer.phone.replace(/[^\d]/g,'') : '';
+  const url = phoneDigits ? `https://wa.me/${phoneDigits}?text=${text}` : `https://wa.me/?text=${text}`;
+  window.open(url, '_blank');
+};
+function showInvoice(sale){
+  lastInvoiceSale = sale;
+  const shop = STATE.settings.shopName || 'YF Marketing';
+  const rows = sale.items.map(i=>{
+    const codesStr = i.codes && i.codes.length ? ' ('+i.codes.join(', ')+')' : (i.imei ? ' ('+i.imei+')' : '');
+    return `<div class="row"><span>${i.name}${codesStr} ${i.qty>1?'x'+i.qty:''}</span><span>${fmt(i.price*i.qty)}</span></div>`;
+  }).join('');
+  document.getElementById('invoiceContent').innerHTML = `
+    <div style="text-align:center;margin-bottom:10px;">
+      <h3 style="font-size:16px;">${shop}</h3>
+      <p style="font-size:11.5px;color:var(--muted);">Invoice #${sale.id} · ${new Date(sale.date).toLocaleString()}</p>
+    </div>
+    <div class="row"><span>Customer</span><span>${sale.customerName}</span></div>
+    <div class="row"><span>Payment</span><span>${sale.payment.toUpperCase()}</span></div>
+    <hr>${rows}<hr>
+    <div class="row" style="font-weight:800;font-size:15px;"><span>Total</span><span>${fmt(sale.total)}</span></div>
+    ${sale.payment==='credit'?`
+      <div class="row"><span>Paid now</span><span>${fmt(sale.paidAmount||0)}</span></div>
+      <div class="row"><span>Remaining balance</span><span>${fmt(sale.total-(sale.paidAmount||0))}</span></div>
+      <div class="row"><span>Due date</span><span>${sale.dueDate||'—'}</span></div>
+    `:''}
+    ${sale.payment==='cheque'?getSaleCheques(sale).map((c,idx)=>`
+      <div class="row"><span>Cheque ${idx+1}</span><span>${c.chequeNo||'—'} / ${c.bank||'—'} — ${fmt(c.amount)}</span></div>
+    `).join(''):''}
+    <p style="text-align:center;margin-top:14px;color:var(--muted);font-size:11.5px;">Thank you for your business!</p>
+  `;
+  openModal('modalInvoice');
+}
+
+/* =========================================================================
+   BILLS HISTORY
+   ========================================================================= */
+function renderBillsHistory(){
+  const q = (document.getElementById('billSearch').value||'').toLowerCase();
+  let list = [...STATE.sales].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  if(q) list = list.filter(s=> [s.id, s.customerName, ...(s.items||[]).map(i=>i.imei)].join(' ').toLowerCase().includes(q));
+  const tbody = document.querySelector('#billsTable tbody');
+  tbody.innerHTML = list.length ? list.map(s=>`
+    <tr>
+      <td>#${s.id}</td><td>${s.customerName}</td><td>${fmt(s.total)}</td><td>${paymentBadge(s)}</td>
+      <td>${saleStatusLabel(s)}</td>
+      <td>${new Date(s.date).toLocaleDateString()}</td>
+      <td><button class="btn btn-sm" onclick='showInvoiceById(${s.id})'>View</button></td>
+    </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No bills yet</td></tr>`;
+}
+window.showInvoiceById = (id)=>{ const s = STATE.sales.find(x=>x.id===id); if(s) showInvoice(s); };
+document.getElementById('billSearch').addEventListener('input', renderBillsHistory);
+
+/* =========================================================================
+   CREDIT & CHEQUE
+   ========================================================================= */
+document.querySelectorAll('[data-crtab]').forEach(t=> t.onclick = ()=>{
+  document.querySelectorAll('[data-crtab]').forEach(x=>x.classList.toggle('active',x===t));
+  document.getElementById('creditWrap').style.display = t.dataset.crtab==='credit'?'':'none';
+  document.getElementById('chequeWrap').style.display = t.dataset.crtab==='cheque'?'':'none';
+});
+function renderCreditCheque(){
+  const credits = STATE.sales.filter(s=>s.payment==='credit');
+  document.querySelector('#creditTable tbody').innerHTML = credits.length ? credits.map(s=>{
+    const overdue = s.dueDate && new Date(s.dueDate)<new Date() && s.creditStatus!=='Paid';
+    const paid = s.paidAmount||0;
+    const remaining = s.total - paid;
+    return `<tr>
+      <td>#${s.id}</td><td>${s.customerName}</td><td>${fmt(s.total)}</td><td>${fmt(paid)}</td><td>${fmt(remaining)}</td><td>${s.dueDate||'—'}</td>
+      <td><span class="badge ${s.creditStatus==='Paid'?'badge-green':overdue?'badge-red':'badge-amber'}">${s.creditStatus==='Paid'?'Paid':(overdue?'Overdue':'Pending')}</span></td>
+      <td style="white-space:nowrap;">${s.creditStatus!=='Paid'?`
+        <button class="btn btn-sm" onclick="recordCreditPayment(${s.id})">Record Payment</button>
+        <button class="btn btn-sm btn-primary" onclick="markCreditPaid(${s.id})">Mark Fully Paid</button>
+      `:'—'}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No credit sales</td></tr>`;
+
+  const cheques = STATE.sales.filter(s=>s.payment==='cheque');
+  const rows = [];
+  cheques.forEach(s=>{
+    getSaleCheques(s).forEach((c,idx)=>{
+      rows.push(`<tr>
+        <td>#${s.id}</td><td>${s.customerName}</td><td>${c.chequeNo||'—'}</td><td>${c.bank||'—'}</td>
+        <td>${fmt(c.amount)}</td><td>${c.chequeDate||'—'}</td>
+        <td><span class="badge ${c.status==='Cleared'?'badge-green':c.status==='Returned'?'badge-red':'badge-amber'}">${c.status||'Pending'}</span></td>
+        <td style="white-space:nowrap;">
+          ${c.status!=='Cleared'?`<button class="btn btn-sm" onclick="setChequeStatus(${s.id},${idx},'Deposited')">Deposited</button>`:''}
+          ${c.status!=='Cleared'?`<button class="btn btn-sm btn-primary" onclick="setChequeStatus(${s.id},${idx},'Cleared')">Cleared</button>`:''}
+          ${c.status!=='Returned'?`<button class="btn btn-sm btn-red" onclick="setChequeStatus(${s.id},${idx},'Returned')">Returned</button>`:''}
+        </td>
+      </tr>`);
+    });
+  });
+  document.querySelector('#chequeTable tbody').innerHTML = rows.length ? rows.join('') : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No cheque sales</td></tr>`;
+}
+window.markCreditPaid = async (id)=>{
+  const s = STATE.sales.find(x=>x.id===id); s.creditStatus='Paid'; s.paidAmount = s.total;
+  await dbPut('sales', s); await reloadStore('sales'); renderCreditCheque(); toast('Marked as fully paid'); queueSync();
+};
+window.recordCreditPayment = async (id)=>{
+  const s = STATE.sales.find(x=>x.id===id); if(!s) return;
+  const remaining = s.total - (s.paidAmount||0);
+  const input = window.prompt(`Remaining balance is ${fmt(remaining)}. How much is the customer paying now?`, remaining.toFixed(2));
+  if(input===null) return;
+  const amount = parseFloat(input);
+  if(isNaN(amount) || amount<=0){ toast('Enter a valid amount'); return; }
+  s.paidAmount = Math.min((s.paidAmount||0) + amount, s.total);
+  if(s.paidAmount >= s.total) s.creditStatus = 'Paid';
+  await dbPut('sales', s); await reloadStore('sales'); renderCreditCheque(); toast('Payment recorded'); queueSync();
+};
+window.setChequeStatus = async (id, chequeIndex, status)=>{
+  const s = STATE.sales.find(x=>x.id===id); if(!s) return;
+  const cheques = getSaleCheques(s);
+  cheques[chequeIndex].status = status;
+  s.cheques = cheques; // also migrates any legacy single-cheque sale onto the new array format
+  delete s.chequeStatus; delete s.chequeNo; delete s.bank; delete s.chequeDate;
+  await dbPut('sales', s); await reloadStore('sales'); renderCreditCheque(); toast('Cheque status updated'); queueSync();
+};
+
+/* =========================================================================
+   REPORTS
+   ========================================================================= */
+document.querySelectorAll('#reportRange .chip').forEach(c=> c.onclick = ()=>{
+  document.querySelectorAll('#reportRange .chip').forEach(x=>x.classList.toggle('active',x===c));
+  renderReports(c.dataset.range);
+});
+function salesInRange(range){
+  const now = new Date();
+  return STATE.sales.filter(s=>{
+    const d = new Date(s.date);
+    if(range==='today') return d.toDateString()===now.toDateString();
+    if(range==='week'){ const weekAgo = new Date(now); weekAgo.setDate(now.getDate()-7); return d>=weekAgo; }
+    if(range==='month') return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+    return true;
+  });
+}
+function renderReports(range){
+  const sales = salesInRange(range);
+  const revenue = sales.reduce((a,s)=>a+s.total,0);
+  const profit = sales.reduce((a,s)=>a+s.profit,0);
+  document.getElementById('repStats').innerHTML = [
+    {l:'Revenue', v:fmt(revenue)}, {l:'Profit', v:fmt(profit)},
+    {l:'Bills', v:sales.length}, {l:'Avg. Bill Value', v:fmt(sales.length?revenue/sales.length:0)},
+  ].map(s=>`<div class="card stat-card"><div class="label">${s.l}</div><div class="value">${s.v}</div></div>`).join('');
+
+  const prodMap = {};
+  sales.forEach(s=> s.items.forEach(i=>{ prodMap[i.name] = (prodMap[i.name]||0) + i.price*i.qty; }));
+  const topProducts = Object.entries(prodMap).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxP = Math.max(1, ...topProducts.map(p=>p[1]));
+  document.getElementById('repTopProducts').innerHTML = topProducts.length ? topProducts.map(([name,val])=>`
+    <div class="bar-row"><div class="lbl">${name}</div><div class="bar-track"><div class="bar-fill" style="width:${val/maxP*100}%"></div></div><div class="bar-val">${fmt(val)}</div></div>
+  `).join('') : `<p style="color:var(--muted);font-size:12.5px;">No data for this period</p>`;
+
+  const payMap = {cash:0, credit:0, cheque:0};
+  sales.forEach(s=> payMap[s.payment] = (payMap[s.payment]||0) + s.total);
+  const maxPay = Math.max(1, ...Object.values(payMap));
+  document.getElementById('repPaymentSplit').innerHTML = Object.entries(payMap).map(([name,val])=>`
+    <div class="bar-row"><div class="lbl" style="text-transform:capitalize;">${name}</div><div class="bar-track"><div class="bar-fill" style="width:${val/maxPay*100}%"></div></div><div class="bar-val">${fmt(val)}</div></div>
+  `).join('');
+}
+
+function exportSalesCsv(){
+  const rows = [['Invoice','Date','Customer','Items','Total','Profit','Payment','Status']];
+  [...STATE.sales].sort((a,b)=> new Date(a.date)-new Date(b.date)).forEach(s=>{
+    const status = saleStatusLabel(s);
+    const itemsStr = s.items.map(i=> `${i.name}${i.imei?' ('+i.imei+')':''} x${i.qty}`).join(' | ');
+    rows.push([s.id, new Date(s.date).toLocaleString(), s.customerName, itemsStr, s.total.toFixed(2), s.profit.toFixed(2), s.payment, status]);
+  });
+  const csv = rows.map(r=> r.map(cell=>{
+    const v = String(cell??'');
+    return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+  }).join(',')).join('\n');
+  downloadFile(`sales-export-${todayStr()}.csv`, csv, 'text/csv', 'Sales exported as CSV (opens in Excel)');
+}
+document.getElementById('btnExportSalesCsv').onclick = exportSalesCsv;
+
+function exportSalesPdf(){
+  const shop = STATE.settings.shopName || 'YF Marketing';
+  const sales = [...STATE.sales].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  const revenue = sales.reduce((a,s)=>a+s.total,0);
+  const profit = sales.reduce((a,s)=>a+s.profit,0);
+  const rowsHtml = sales.map(s=>{
+    const status = saleStatusLabel(s);
+    return `<tr><td>#${s.id}</td><td>${new Date(s.date).toLocaleDateString()}</td><td>${s.customerName}</td><td>${s.items.length}</td><td>${fmt(s.total)}</td><td>${fmt(s.profit)}</td><td>${s.payment}</td><td>${status}</td></tr>`;
+  }).join('');
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <html><head><title>Sales Report - ${shop}</title>
+    <style>
+      body{font-family:-apple-system,Arial,sans-serif;padding:24px;color:#0F172A;}
+      h1{font-size:18px;margin-bottom:2px;} p{color:#64748B;font-size:12px;margin:0 0 16px;}
+      table{width:100%;border-collapse:collapse;font-size:12px;}
+      th,td{border:1px solid #E4E9EC;padding:6px 8px;text-align:left;}
+      th{background:#F7F9FA;}
+      .totals{margin-top:14px;font-size:13px;font-weight:700;}
+    </style></head><body>
+    <h1>${shop} — Overall Sales Report</h1>
+    <p>Generated ${new Date().toLocaleString()} · ${sales.length} bills</p>
+    <table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Profit</th><th>Payment</th><th>Status</th></tr></thead>
+    <tbody>${rowsHtml}</tbody></table>
+    <div class="totals">Total Revenue: ${fmt(revenue)} &nbsp;|&nbsp; Total Profit: ${fmt(profit)}</div>
+    </body></html>
+  `);
+  win.document.close();
+  setTimeout(()=>{ win.print(); }, 300);
+}
+document.getElementById('btnExportSalesPdf').onclick = exportSalesPdf;
+document.getElementById('dashExportCsv').onclick = exportSalesCsv;
+document.getElementById('dashExportPdf').onclick = exportSalesPdf;
+
+/* =========================================================================
+   EXPENSES
+   ========================================================================= */
+function renderExpenses(){
+  const monthKey = todayStr().slice(0,7);
+  const monthExp = STATE.expenses.filter(e=>e.date && e.date.slice(0,7)===monthKey);
+  const monthSales = STATE.sales.filter(s=>s.date.slice(0,7)===monthKey);
+  const expTotal = monthExp.reduce((a,e)=>a+e.amount,0);
+  const salesTotal = monthSales.reduce((a,s)=>a+s.total,0);
+  const profitTotal = monthSales.reduce((a,s)=>a+s.profit,0);
+  document.getElementById('expMonthTotal').textContent = fmt(expTotal);
+  document.getElementById('expSalesTotal').textContent = fmt(salesTotal);
+  document.getElementById('expNetProfit').textContent = fmt(profitTotal - expTotal);
+
+  const list = [...STATE.expenses].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  document.querySelector('#expTable tbody').innerHTML = list.length ? list.map(e=>`
+    <tr><td>${e.category}</td><td>${e.note||'—'}</td><td>${fmt(e.amount)}</td><td>${e.date}</td>
+    <td><button class="icon-btn" onclick="deleteExpense(${e.id})">🗑</button></td></tr>
+  `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No expenses recorded</td></tr>`;
+}
+document.getElementById('btnAddExpense').onclick = ()=>{
+  document.getElementById('eNote').value=''; document.getElementById('eAmount').value='';
+  document.getElementById('eDate').value = todayStr(); document.getElementById('eCategory').value='Electricity';
+  openModal('modalExpense');
+};
+document.getElementById('btnSaveExpense').onclick = async ()=>{
+  const amount = parseFloat(document.getElementById('eAmount').value)||0;
+  if(!amount){ toast('Enter an amount'); return; }
+  const obj = { category:document.getElementById('eCategory').value, note:document.getElementById('eNote').value.trim(), amount, date:document.getElementById('eDate').value||todayStr() };
+  await dbPut('expenses', obj); await reloadStore('expenses'); closeModal('modalExpense'); renderExpenses(); toast('Expense added');
+};
+window.deleteExpense = (id)=> confirmDialog('Delete this expense?', async ()=>{
+  await dbDelete('expenses', id); await reloadStore('expenses'); renderExpenses(); toast('Expense deleted');
+});
+
+/* =========================================================================
+   SUPPLIERS
+   ========================================================================= */
+function renderSuppliers(){
+  const list = STATE.suppliers;
+  document.querySelector('#supTable tbody').innerHTML = list.length ? list.map(s=>`
+    <tr><td>${s.name}</td><td>${s.phone||'—'}</td><td>${s.email||'—'}</td><td>${s.address||'—'}</td>
+    <td><button class="icon-btn" onclick="deleteSupplier(${s.id})">🗑</button></td></tr>
+  `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No suppliers yet</td></tr>`;
+}
+document.getElementById('btnAddSupplier').onclick = ()=>{
+  ['sName','sPhone','sEmail','sAddress'].forEach(id=>document.getElementById(id).value='');
+  openModal('modalSupplier');
+};
+document.getElementById('btnSaveSupplier').onclick = async ()=>{
+  const name = document.getElementById('sName').value.trim();
+  if(!name){ toast('Name is required'); return; }
+  const obj = { name, phone:document.getElementById('sPhone').value.trim(), email:document.getElementById('sEmail').value.trim(), address:document.getElementById('sAddress').value.trim() };
+  await dbPut('suppliers', obj); await reloadStore('suppliers'); closeModal('modalSupplier'); renderSuppliers(); toast('Supplier added');
+};
+window.deleteSupplier = (id)=> confirmDialog('Delete this supplier?', async ()=>{
+  await dbDelete('suppliers', id); await reloadStore('suppliers'); renderSuppliers(); toast('Supplier deleted');
+});
+
+/* =========================================================================
+   SETTINGS
+   ========================================================================= */
+function renderSettings(){
+  document.getElementById('setShopName').value = STATE.settings.shopName || 'YF Marketing';
+  document.getElementById('setCurrency').value = STATE.settings.currency || 'Rs';
+  document.getElementById('setTheme').value = STATE.settings.theme || 'light';
+}
+document.getElementById('btnSaveShop').onclick = async ()=>{
+  STATE.settings.shopName = document.getElementById('setShopName').value.trim() || 'YF Marketing';
+  STATE.settings.currency = document.getElementById('setCurrency').value.trim() || 'Rs';
+  await dbPut('meta', {key:'settings', value:STATE.settings});
+  applySettings();
+  toast('Shop details saved');
+};
+document.getElementById('setTheme').addEventListener('change', async (e)=>{
+  STATE.settings.theme = e.target.value;
+  await dbPut('meta', {key:'settings', value:STATE.settings});
+  applySettings();
+});
+document.getElementById('btnChangePin').onclick = async ()=>{
+  const cur = document.getElementById('curPin').value;
+  const next = document.getElementById('newPin').value;
+  const savedPin = (await dbGet('meta','pin'))?.value;
+  if(cur !== savedPin){ toast('Current PIN is incorrect'); return; }
+  if(!/^\d{4}$/.test(next)){ toast('New PIN must be 4 digits'); return; }
+  await dbPut('meta', {key:'pin', value:next});
+  document.getElementById('curPin').value=''; document.getElementById('newPin').value='';
+  toast('PIN updated');
+};
+function applySettings(){
+  document.body.setAttribute('data-theme', STATE.settings.theme || 'light');
+  document.getElementById('shopNameSide').textContent = STATE.settings.shopName || 'YF Marketing';
+}
+
+/* Backup / Restore */
+document.getElementById('btnExportBackup').onclick = async ()=>{
+  const data = {};
+  for(const s of STORES) data[s] = await dbGetAll(s);
+  downloadFile(`mdp-backup-${todayStr()}.json`, JSON.stringify(data,null,2), 'application/json', 'Backup downloaded');
+};
+document.getElementById('btnImportBackup').onclick = ()=> document.getElementById('fileImport').click();
+document.getElementById('fileImport').addEventListener('change', (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    confirmDialog('Import will overwrite all current data with this backup. Continue?', async ()=>{
+      try{
+        const data = JSON.parse(reader.result);
+        for(const s of STORES){
+          await dbClear(s);
+          if(Array.isArray(data[s])){ for(const item of data[s]) await dbPut(s, item); }
+        }
+        await loadAllStores();
+        applySettings();
+        renderView(currentView);
+        toast('Backup restored successfully');
+      }catch(err){ toast('Invalid backup file'); }
+    });
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* =========================================================================
+   PIN LOGIN
+   ========================================================================= */
+let pinBuffer = '';
+let pinMode = 'login'; // login | setup | confirmSetup
+let firstPin = '';
+function buildKeypad(){
+  const keys = ['1','2','3','4','5','6','7','8','9','','0','back'];
+  document.getElementById('keypad').innerHTML = keys.map(k=>{
+    if(k==='') return `<div></div>`;
+    if(k==='back') return `<div class="key wide" data-key="back">⌫</div>`;
+    return `<div class="key" data-key="${k}">${k}</div>`;
+  }).join('');
+  document.querySelectorAll('.key').forEach(k=> k.onclick = ()=> handleKey(k.dataset.key));
+}
+function renderPinDots(len){
+  document.getElementById('pinDots').innerHTML = Array.from({length:4}).map((_,i)=>`<div class="pin-dot ${i<len?'filled':''}"></div>`).join('');
+}
+async function handleKey(k){
+  document.getElementById('loginMsg').textContent = '';
+  if(k==='back'){ pinBuffer = pinBuffer.slice(0,-1); renderPinDots(pinBuffer.length); return; }
+  if(pinBuffer.length>=4) return;
+  pinBuffer += k;
+  renderPinDots(pinBuffer.length);
+  if(pinBuffer.length===4){
+    setTimeout(()=>processPin(), 150);
+  }
+}
+async function processPin(){
+  const savedPin = (await dbGet('meta','pin'))?.value;
+  if(pinMode==='setup'){
+    firstPin = pinBuffer; pinBuffer='';
+    pinMode = 'confirmSetup';
+    document.getElementById('loginTitle').textContent = 'Confirm your PIN';
+    document.getElementById('loginSub').textContent = 'Enter it again to confirm';
+    renderPinDots(0);
+    return;
+  }
+  if(pinMode==='confirmSetup'){
+    if(pinBuffer !== firstPin){
+      document.getElementById('loginMsg').textContent = "PINs didn't match, try again";
+      pinMode='setup'; pinBuffer=''; firstPin='';
+      document.getElementById('loginTitle').textContent = 'Set up your PIN';
+      document.getElementById('loginSub').textContent = 'Choose a 4-digit PIN';
+      renderPinDots(0);
+      return;
+    }
+    await dbPut('meta', {key:'pin', value:pinBuffer});
+    enterApp();
+    return;
+  }
+  // login mode
+  if(pinBuffer === savedPin){ enterApp(); }
+  else{
+    document.getElementById('loginMsg').textContent = 'Incorrect PIN, try again';
+    pinBuffer=''; renderPinDots(0);
+  }
+}
+document.getElementById('forgotLink').onclick = ()=>{
+  confirmDialog('Reset the PIN? You will set up a brand new PIN. Your business data will not be affected.', async ()=>{
+    pinMode='setup'; pinBuffer=''; firstPin='';
+    document.getElementById('loginTitle').textContent = 'Set up your PIN';
+    document.getElementById('loginSub').textContent = 'Choose a new 4-digit PIN';
+    renderPinDots(0);
+  });
+};
+
+function enterApp(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  buildNav();
+  applySettings();
+  switchView('billing');
+}
+
+/* =========================================================================
+   DATA LOADING
+   ========================================================================= */
+async function reloadStore(name){ STATE[name] = await dbGetAll(name); }
+async function loadAllStores(){
+  for(const s of ['phones','accessories','customers','sales','expenses','suppliers']) STATE[s] = await dbGetAll(s);
+  const settingsRow = await dbGet('meta','settings');
+  STATE.settings = settingsRow ? settingsRow.value : {shopName:'YF Marketing', currency:'Rs', theme:'light'};
+}
+
+/* =========================================================================
+   CLOUD SYNC (silent, background — activates only if configured)
+   ========================================================================= */
+let syncTimer = null;
+function queueSync(){
+  if(!CLOUD_SYNC_ENABLED) return;
+  document.getElementById('syncDot').className = 'sync-dot busy';
+  document.getElementById('syncLabel').textContent = 'Syncing...';
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(doCloudSync, 1500);
+}
+async function doCloudSync(){
+  // Placeholder: wire up Firebase Firestore writes here once CLOUD_SYNC_CONFIG is filled in.
+  // Example (after loading firebase SDK + initializing app/auth/db):
+  //   await setDoc(doc(db, 'shops', uid, 'snapshot', 'latest'), STATE);
+  document.getElementById('syncDot').className = 'sync-dot ok';
+  document.getElementById('syncLabel').textContent = 'Synced just now';
+}
+function initSyncIndicator(){
+  const dot = document.getElementById('syncDot'), label = document.getElementById('syncLabel');
+  if(!CLOUD_SYNC_ENABLED){ dot.className='sync-dot'; label.textContent='Local only — see Settings'; return; }
+  dot.className='sync-dot ok'; label.textContent='Cloud sync ready';
+}
+window.addEventListener('online', ()=>{ if(CLOUD_SYNC_ENABLED) queueSync(); });
+window.addEventListener('offline', ()=>{
+  if(!CLOUD_SYNC_ENABLED) return;
+  document.getElementById('syncDot').className='sync-dot';
+  document.getElementById('syncLabel').textContent='Offline — will sync later';
+});
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+async function init(){
+  buildKeypad();
+  await openDB();
+  await loadAllStores();
+  initSyncIndicator();
+
+  const savedPin = (await dbGet('meta','pin'))?.value;
+  document.getElementById('loginScreen').style.display = 'flex';
+  if(!savedPin){
+    pinMode = 'setup';
+    document.getElementById('loginTitle').textContent = 'Set up your PIN';
+    document.getElementById('loginSub').textContent = 'Choose a 4-digit PIN to protect this app';
+  } else {
+    pinMode = 'login';
+    document.getElementById('loginTitle').textContent = 'Welcome back';
+    document.getElementById('loginSub').textContent = 'Enter your PIN to continue';
+  }
+  renderPinDots(0);
+}
+init();
+
+/* Register service worker for offline installable-app support (PWA) */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(err=> console.log('Service worker registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>
